@@ -137,3 +137,4 @@ a { color: inherit; }
 @media print {
   body { background: white; }.sidebar, .topbar, .main-footer, .page-title-row, .print-help, .toast { display: none !important; }.main-area { margin: 0; padding: 0; }.page { display: none !important; }.page#page-report { display: block !important; }.report-sheet { border: 0; box-shadow: none; max-width: none; }.report-cover { min-height: 260px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }.report-content { padding: 30px 42px; }.report-section { break-inside: avoid; }.report-disclaimer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+.prompt-hint { margin: 5px 0 0; color: #8c8fa1; font-size: 11px; line-height: 1.6; }

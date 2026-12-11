@@ -33,7 +33,7 @@
         <p>第一版原型資料保存在目前瀏覽器，不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 1.0
+        <span class="status-dot"></span> Prototype 1.1
         <span class="footer-version">v1.0.0</span>
       </div>
     </aside>
@@ -101,7 +101,7 @@
             <div class="form-grid">
               <label class="field full"><span>品牌名稱 <i>＊</i></span><input id="brandName" name="brandName" placeholder="例如：好日子" required maxlength="60"></label>
               <label class="field"><span>品牌官網</span><input id="brandUrl" name="brandUrl" placeholder="https://example.com"></label>
-              <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>其他</option></select></label>
+              <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>金融與保險證券</option><option>其他</option></select></label>
               <label class="field full"><span>主要產品／服務 <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、氣泡飲、機能飲料" required></label>
               <label class="field full"><span>品牌別名（選填）</span><input id="aliases" name="aliases" placeholder="例如：英文名稱、常見簡稱，以逗號分隔"></label>
               <label class="field full"><span>主要競品 <i>＊</i><small>建議輸入 2–5 個品牌，以逗號分隔</small></span><input id="competitors" name="competitors" placeholder="例如：品牌 A、品牌 B" required></label>
@@ -140,7 +140,7 @@
           <span class="source-chip">消費者端介面實測</span>
         </div>
         <div class="panel">
-          <div class="panel-heading"><div><span class="panel-kicker">TEST PROMPTS</span><h2>本次健檢問題</h2></div><button class="btn btn-outline btn-small" id="copyAllPrompts">複製全部問題</button></div>
+          <div class="panel-heading"><div><span class="panel-kicker">TEST PROMPTS</span><h2>本次健檢問題</h2><p class="prompt-hint">每題可單獨複製。已加入回答長度與純文字格式要求，方便手機操作。</p></div><button class="btn btn-outline btn-small" id="copyAllPrompts">複製全部問題</button></div>
           <div class="prompt-list" id="promptList"></div>
         </div>
         <div class="panel paste-panel">
@@ -148,7 +148,7 @@
           <div class="platform-tabs" id="platformTabs">
             <button class="platform-tab active" data-platform="ChatGPT">ChatGPT</button><button class="platform-tab" data-platform="Gemini">Gemini</button><button class="platform-tab" data-platform="Perplexity">Perplexity</button>
           </div>
-          <label class="field"><span>回答內容</span><textarea id="answerText" rows="7" placeholder="請將 AI 回答貼在這裡。建議每則回答前標示對應問題，方便分析。"></textarea></label>
+          <label class="field"><span>回答內容</span><textarea id="answerText" rows="7" placeholder="請將 AI 的純文字回答貼在這裡。建議每題回答分開貼上，或在回答前標示對應問題。"></textarea></label>
           <div class="paste-actions"><span id="pasteStatus">尚未貼上回答</span><button class="btn btn-primary" id="analyzePasted">分析這份回答 →</button></div>
         </div>
         <div class="external-links"><span>開啟測試平台：</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a><a href="https://www.perplexity.ai/" target="_blank" rel="noopener">Perplexity ↗</a></div>
@@ -201,7 +201,7 @@
         <p class="print-help">提示：點擊「下載／列印 PDF」後，在列印視窗的目的地選擇「另存為 PDF」。</p>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 1.0 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 1.1 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

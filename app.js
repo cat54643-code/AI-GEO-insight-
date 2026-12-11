@@ -1,4 +1,4 @@
-/* GEO Insight Prototype 1.0
+/* GEO Insight Prototype 1.1
    This is a front-end prototype only.
    No AI API is connected. Automatic mode uses clearly labelled demo data. */
 
@@ -67,7 +67,14 @@ function renderBrandSummary() {
 }
 
 function getPrompts() {
-  return defaultPrompts.map(fn => fn(state.brand));
+  const responseRules = [
+    "請使用繁體中文回答，全文控制在 200～300 個中文字以內。",
+    "請只使用純文字與簡單條列，不要使用表格、圖片、圖表或特殊排版。",
+    "請直接回答問題，不需要冗長前言或結語。",
+    "若沒有足夠資訊，請明確說明，不要自行編造。",
+    "若有引用資料，請保留可查證的來源名稱或網址。"
+  ].join("\n");
+  return defaultPrompts.map(fn => `${fn(state.brand)}\n\n【回答格式要求】\n${responseRules}`);
 }
 
 function renderPrompts() {
