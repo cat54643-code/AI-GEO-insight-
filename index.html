@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="GEO Insight — 免費 AI 品牌能見度健檢工具">
+  <title>GEO Insight｜免費 AI 品牌健檢</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand-lockup" href="#" data-page="home" aria-label="GEO Insight 首頁">
+        <span class="brand-mark">G</span>
+        <span><strong>GEO Insight</strong><small>AI Brand Intelligence</small></span>
+      </a>
+
+      <div class="side-label">工作區</div>
+      <nav class="side-nav" aria-label="主要導覽">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>首頁總覽</button>
+        <button class="nav-item" data-page="setup"><span class="nav-icon">＋</span>開始品牌健檢</button>
+        <button class="nav-item" data-page="dashboard"><span class="nav-icon">▦</span>分析儀表板</button>
+        <button class="nav-item" data-page="report"><span class="nav-icon">▤</span>報告預覽</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-icon">✳</span>
+        <strong>免費使用，資料由你掌握</strong>
+        <p>第一版原型資料保存在目前瀏覽器，不會上傳品牌健檢內容。</p>
+      </div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> Prototype 1.0
+        <span class="footer-version">v1.0.0</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="開啟導覽">☰</button>
+        <div class="breadcrumb"><span>GEO Insight</span><b>/</b><strong id="breadcrumbCurrent">首頁總覽</strong></div>
+        <div class="topbar-right">
+          <span class="free-pill"><i></i> 永久免費理念</span>
+          <button class="avatar" title="訪客模式">訪</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span>TAIWAN AI BRAND INTELLIGENCE</div>
+            <h1>你的品牌，<br><em>在 AI 世界裡</em>被看見了嗎？</h1>
+            <p class="hero-description">免費檢查品牌在 AI 回答中的提及、推薦、競品差距與引用來源。讓每個品牌，都有機會理解自己的 AI 能見度。</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-large" data-go="setup">開始免費健檢 <span>→</span></button>
+              <button class="btn btn-quiet" data-go="dashboard">查看示意儀表板</button>
+            </div>
+            <div class="hero-trust"><span>✓</span> 免註冊　<span>✓</span> 不需信用卡　<span>✓</span> 報告自行下載</div>
+          </div>
+          <div class="hero-art" aria-label="品牌能見度示意圖">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="orb-center"><span class="orb-spark">✳</span><strong>AI</strong><small>BRAND</small></div>
+            <div class="float-card float-top"><span class="float-dot green"></span><div><small>品牌提及率</small><strong>68%</strong></div><span class="float-trend">↗</span></div>
+            <div class="float-card float-bottom"><span class="mini-bars"><i></i><i></i><i></i><i></i><i></i></span><div><small>競品能見度</small><strong>比較分析</strong></div></div>
+            <span class="art-star star-a">✳</span><span class="art-star star-b">✦</span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">WHAT YOU CAN CHECK</span><h2>一次掌握品牌 AI 健檢重點</h2></div>
+          <span class="section-caption">六大分析模組</span>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><span class="feature-icon lavender">◎</span><h3>品牌提及率</h3><p>AI 回答中，有多少比例出現你的品牌？</p><span class="feature-number">01</span></article>
+          <article class="feature-card"><span class="feature-icon mint">↗</span><h3>品牌推薦率</h3><p>AI 是否明確推薦你的品牌或產品？</p><span class="feature-number">02</span></article>
+          <article class="feature-card"><span class="feature-icon peach">⇄</span><h3>競品比較</h3><p>與競爭品牌相比，能見度差距在哪裡？</p><span class="feature-number">03</span></article>
+          <article class="feature-card"><span class="feature-icon blue">⌁</span><h3>引用來源</h3><p>AI 回答參考哪些網站與資訊來源？</p><span class="feature-number">04</span></article>
+          <article class="feature-card"><span class="feature-icon yellow">♡</span><h3>品牌情緒</h3><p>AI 對品牌的描述偏向正面、中立或負面？</p><span class="feature-number">05</span></article>
+          <article class="feature-card"><span class="feature-icon pink">✧</span><h3>GEO 改善建議</h3><p>找出資訊缺口，整理下一步可執行方向。</p><span class="feature-number">06</span></article>
+        </div>
+
+        <div class="mode-banner">
+          <div><span class="eyebrow">TWO WAYS TO GET STARTED</span><h2>選擇適合你的健檢方式</h2><p>自動模式與外部 AI 實測並行；不論哪一種，都能使用核心分析與 PDF 報告。</p></div>
+          <div class="mode-mini"><span class="mode-mini-icon">✳</span><div><strong>自動健檢</strong><small>未來串接免費模型額度</small></div><b>A</b></div>
+          <div class="mode-mini"><span class="mode-mini-icon blue-bg">↗</span><div><strong>外部 AI 實測</strong><small>使用自己的 AI 平台回答</small></div><b>B</b></div>
+        </div>
+        <p class="prototype-disclaimer">目前為介面原型。首頁數據及圖表為示意，不代表任何品牌的實際 AI 測試結果。</p>
+      </section>
+
+      <section class="page" id="page-setup">
+        <div class="page-title-row">
+          <div><span class="eyebrow">BRAND HEALTH CHECK</span><h1>建立你的品牌健檢</h1><p>填寫基本資料，讓測試問題更貼近你的品牌與市場。</p></div>
+          <span class="step-chip">STEP 01 <b>/ 02</b></span>
+        </div>
+        <div class="setup-layout">
+          <form class="panel setup-form" id="brandForm">
+            <div class="panel-heading"><div><span class="panel-kicker">BRAND PROFILE</span><h2>品牌基本資料</h2></div><span class="required-hint">＊為必填欄位</span></div>
+            <div class="form-grid">
+              <label class="field full"><span>品牌名稱 <i>＊</i></span><input id="brandName" name="brandName" placeholder="例如：好日子" required maxlength="60"></label>
+              <label class="field"><span>品牌官網</span><input id="brandUrl" name="brandUrl" placeholder="https://example.com"></label>
+              <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>其他</option></select></label>
+              <label class="field full"><span>主要產品／服務 <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、氣泡飲、機能飲料" required></label>
+              <label class="field full"><span>品牌別名（選填）</span><input id="aliases" name="aliases" placeholder="例如：英文名稱、常見簡稱，以逗號分隔"></label>
+              <label class="field full"><span>主要競品 <i>＊</i><small>建議輸入 2–5 個品牌，以逗號分隔</small></span><input id="competitors" name="competitors" placeholder="例如：品牌 A、品牌 B" required></label>
+            </div>
+            <div class="form-footer"><span class="privacy-inline">⌑ 資料先保存在目前瀏覽器</span><button class="btn btn-primary" type="submit">下一步：選擇健檢方式 <span>→</span></button></div>
+          </form>
+          <aside class="panel tips-panel">
+            <div class="tips-symbol">✳</div><h3>讓健檢結果更有參考價值</h3>
+            <ul><li>使用消費者熟悉的品牌名稱。</li><li>產品名稱盡量具體，例如「無糖綠茶」而非「飲料」。</li><li>選擇真正會被消費者拿來比較的競品。</li></ul>
+            <div class="tips-callout"><strong>小提醒</strong><p>本工具第一版以台灣市場、繁體中文問題為主要測試範圍。</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-mode">
+        <div class="page-title-row">
+          <div><span class="eyebrow">CHOOSE YOUR TEST</span><h1>選擇健檢方式</h1><p>兩種方式共用同一套分析引擎，結果會標示各自的測試來源。</p></div>
+          <span class="step-chip">STEP 02 <b>/ 02</b></span>
+        </div>
+        <div class="brand-summary" id="brandSummary"></div>
+        <div class="mode-choice-grid">
+          <button class="mode-choice" id="chooseAuto">
+            <span class="choice-tag">A 軌</span><span class="choice-icon">✳</span><h2>網站內自動健檢</h2><p>由 GEO Insight 透過平台提供的模型額度取得 AI 回答，再自動分析。</p><ul><li>不需自行操作其他 AI 網站</li><li>統一問題與分析流程</li><li>需有可用的免費模型額度</li></ul><span class="choice-status">原型展示：使用示意資料</span><span class="choice-arrow">→</span>
+          </button>
+          <button class="mode-choice" id="chooseExternal">
+            <span class="choice-tag blue-tag">B 軌</span><span class="choice-icon blue-icon">↗</span><h2>外部 AI 平台實測</h2><p>前往 ChatGPT、Gemini 或 Perplexity 測試，再把回答貼回來分析。</p><ul><li>使用自己的 AI 平台帳號</li><li>觀察消費者端介面回答</li><li>不消耗 GEO Insight API 額度</li></ul><span class="choice-status">目前可操作：產生問題與貼上回答</span><span class="choice-arrow">→</span>
+          </button>
+        </div>
+        <div class="mode-footnote"><span>ⓘ</span><p>自動模式未來需由管理者完成 API 與安全代理設定。此原型不會連線第三方 API，也不會產生費用。</p></div>
+        <button class="btn btn-quiet back-link" data-go="setup">← 返回品牌資料</button>
+      </section>
+
+      <section class="page" id="page-external">
+        <div class="page-title-row">
+          <div><span class="eyebrow">EXTERNAL AI TEST</span><h1>外部 AI 平台實測</h1><p>複製問題到 AI 平台取得回答，再貼回這裡完成分析。</p></div>
+          <span class="source-chip">消費者端介面實測</span>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><span class="panel-kicker">TEST PROMPTS</span><h2>本次健檢問題</h2></div><button class="btn btn-outline btn-small" id="copyAllPrompts">複製全部問題</button></div>
+          <div class="prompt-list" id="promptList"></div>
+        </div>
+        <div class="panel paste-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">PASTE AI ANSWERS</span><h2>貼上 AI 回答</h2></div><span class="optional-label">可分平台匯入</span></div>
+          <div class="platform-tabs" id="platformTabs">
+            <button class="platform-tab active" data-platform="ChatGPT">ChatGPT</button><button class="platform-tab" data-platform="Gemini">Gemini</button><button class="platform-tab" data-platform="Perplexity">Perplexity</button>
+          </div>
+          <label class="field"><span>回答內容</span><textarea id="answerText" rows="7" placeholder="請將 AI 回答貼在這裡。建議每則回答前標示對應問題，方便分析。"></textarea></label>
+          <div class="paste-actions"><span id="pasteStatus">尚未貼上回答</span><button class="btn btn-primary" id="analyzePasted">分析這份回答 →</button></div>
+        </div>
+        <div class="external-links"><span>開啟測試平台：</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a><a href="https://www.perplexity.ai/" target="_blank" rel="noopener">Perplexity ↗</a></div>
+        <button class="btn btn-quiet back-link" data-go="mode">← 返回選擇健檢方式</button>
+      </section>
+
+      <section class="page" id="page-dashboard">
+        <div class="page-title-row dashboard-title">
+          <div><span class="eyebrow">BRAND INTELLIGENCE OVERVIEW</span><h1>品牌健檢儀表板</h1><p id="dashboardSubtitle">示意資料｜用於展示分析結果的呈現方式</p></div>
+          <div class="title-actions"><span class="demo-chip">示意資料</span><button class="btn btn-primary" data-go="report">查看完整報告 →</button></div>
+        </div>
+        <div class="dashboard-meta" id="dashboardMeta"><span>測試來源：示意資料</span><span>測試市場：台灣</span><span>測試語言：繁體中文</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>品牌提及率</span><span class="metric-icon lavender">◎</span></div><strong id="mentionMetric">66.7%</strong><small><b>4 / 6</b> 則有效回答提及</small><div class="metric-track"><i style="width:66.7%"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>品牌推薦率</span><span class="metric-icon mint">↗</span></div><strong id="recommendMetric">33.3%</strong><small><b>2 / 6</b> 則有效回答推薦</small><div class="metric-track mint-track"><i style="width:33.3%"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Share of Voice</span><span class="metric-icon peach">◉</span></div><strong id="sovMetric">40.0%</strong><small>指定品牌提及次數占比</small><div class="metric-track peach-track"><i style="width:40%"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>官網引用率</span><span class="metric-icon blue">⌁</span></div><strong id="citationMetric">25.0%</strong><small>有來源回答中的官網引用</small><div class="metric-track blue-track"><i style="width:25%"></i></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">COMPETITIVE LANDSCAPE</span><h2>品牌提及率比較</h2></div><span class="chart-unit">比例 %</span></div><div class="bar-chart" id="competitorChart"><div class="bar-row"><span>好日子</span><div class="bar-track"><i style="width:67%"></i></div><b>66.7%</b></div><div class="bar-row"><span>品牌 A</span><div class="bar-track"><i class="bar-muted" style="width:50%"></i></div><b>50.0%</b></div><div class="bar-row"><span>品牌 B</span><div class="bar-track"><i class="bar-muted" style="width:33%"></i></div><b>33.3%</b></div></div><p class="chart-footnote">示意比較：各品牌在相同測試問題組中的回答提及比例。</p></article>
+          <article class="panel sentiment-panel"><div class="panel-heading"><div><span class="panel-kicker">BRAND SENTIMENT</span><h2>品牌描述情緒</h2></div></div><div class="sentiment-visual"><div class="donut"><div class="donut-hole"><strong id="sentimentTotal">100%</strong><small>情緒分類</small></div></div><div class="sentiment-legend"><div><i class="legend-positive"></i><span>正面</span><b id="positivePct">60%</b></div><div><i class="legend-neutral"></i><span>中立</span><b id="neutralPct">30%</b></div><div><i class="legend-negative"></i><span>負面</span><b id="negativePct">10%</b></div></div></div></article>
+        </div>
+        <div class="dashboard-grid lower-grid">
+          <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">TOP SOURCES</span><h2>常見引用來源</h2></div><span class="optional-label">示意</span></div><div class="source-list"><div><span class="source-favicon">W</span><span><strong>品牌官方網站</strong><small>品牌資訊・產品頁</small></span><b>2 次</b></div><div><span class="source-favicon orange">M</span><span><strong>媒體／新聞網站</strong><small>第三方內容</small></span><b>1 次</b></div><div><span class="source-favicon purple">R</span><span><strong>評測／社群網站</strong><small>使用者經驗</small></span><b>1 次</b></div></div></article>
+          <article class="panel insight-panel"><div class="panel-heading"><div><span class="panel-kicker">GEO OPPORTUNITIES</span><h2>初步改善方向</h2></div><span class="sparkle">✧</span></div><div class="insight-item"><span>01</span><p><strong>補強產品特色資訊</strong><small>讓產品差異與核心賣點更容易被理解。</small></p></div><div class="insight-item"><span>02</span><p><strong>建立常見問題頁面</strong><small>整理消費者常問的規格、使用情境與比較問題。</small></p></div><div class="insight-item"><span>03</span><p><strong>增加可信第三方資訊</strong><small>檢視品牌是否有足夠且一致的外部資訊。</small></p></div></article>
+        </div>
+        <div class="dashboard-bottom"><span>ⓘ 數據為介面示意。實際分析需匯入 AI 回答或連接已設定的模型服務。</span><button class="btn btn-outline" data-go="setup">重新設定品牌</button></div>
+      </section>
+
+      <section class="page" id="page-report">
+        <div class="page-title-row">
+          <div><span class="eyebrow">EXPORTABLE BRAND REPORT</span><h1>品牌健檢報告預覽</h1><p>可使用瀏覽器列印功能，選擇「另存為 PDF」。</p></div>
+          <button class="btn btn-primary" id="printReport">下載／列印 PDF <span>↓</span></button>
+        </div>
+        <article class="report-sheet" id="reportSheet">
+          <div class="report-cover">
+            <div class="report-brand"><span class="brand-mark">G</span><strong>GEO Insight</strong></div>
+            <span class="report-label">AI BRAND HEALTH CHECK</span>
+            <h2><span id="reportBrandName">好日子</span><br>品牌 AI 能見度健檢報告</h2>
+            <p id="reportDate">測試日期：示意資料</p>
+            <div class="report-cover-bottom"><span>TAIWAN MARKET</span><span>TRADITIONAL CHINESE</span></div>
+          </div>
+          <div class="report-content">
+            <div class="report-section"><span class="report-section-no">01 / OVERVIEW</span><h3>品牌整體表現</h3><div class="report-kpis"><div><small>品牌提及率</small><strong id="reportMention">66.7%</strong></div><div><small>品牌推薦率</small><strong id="reportRecommend">33.3%</strong></div><div><small>Share of Voice</small><strong id="reportSov">40.0%</strong></div><div><small>官網引用率</small><strong id="reportCitation">25.0%</strong></div></div></div>
+            <div class="report-section"><span class="report-section-no">02 / COMPETITORS</span><h3>競品觀察</h3><p>本次示意資料中，品牌提及率高於部分比較品牌。正式報告將依相同測試問題及有效回答計算競品差距。</p><div class="report-table"><div><b>比較項目</b><b>品牌</b><b>競品</b></div><div><span>提及率</span><span>66.7%</span><span>依測試結果</span></div><div><span>推薦率</span><span>33.3%</span><span>依測試結果</span></div></div></div>
+            <div class="report-section"><span class="report-section-no">03 / GEO ACTIONS</span><h3>建議優先改善事項</h3><ol><li>補充清楚、可讀取的品牌與產品介紹。</li><li>建立消費者常見問題及具體解答。</li><li>檢視品牌官網與第三方資訊的一致性。</li></ol></div>
+            <div class="report-disclaimer">本頁為產品介面原型示意。實際報告應列出測試平台、模型、日期、問題、有效回答數及原始回答。AI 測試結果不等同於所有使用者在各平台看到的固定結果。</div>
+          </div>
+        </article>
+        <p class="print-help">提示：點擊「下載／列印 PDF」後，在列印視窗的目的地選擇「另存為 PDF」。</p>
+      </section>
+
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 1.0 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
