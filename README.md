@@ -72,3 +72,14 @@
 
 ### Gemini API 安全注意
 此為 GitHub Pages 前端原型測試，瀏覽器端呼叫 API 會暴露使用中的 API Key，僅適合個人測試，不適合公開正式服務。請在 Google AI Studio 限制 API Key 的網站來源與 API 使用範圍，並監控用量及可能費用。正式上線應改由伺服器端代理或具備安全機制的服務處理金鑰。免費額度與模型可用性依 Google 當時政策、帳戶與專案而定。
+
+
+## v1.3 修正（依手機測試回饋）
+- 首頁「GEO健檢項目」按鈕調整字體、字重、行高與主按鈕一致，避免像瀏覽器預設按鈕。
+- 健檢方式頁新增 Gemini API Key 建立步驟、安全提醒及 Google AI Studio 入口。
+- Gemini API 頁新增三步驟設定指引、Key 顯示/隱藏控制及更完整的錯誤診斷。
+- 保留 API Key 僅存在當前頁面輸入欄位、不寫入 LocalStorage 的設計。
+- Gemini 模型使用 `gemini-3.8-flash` 與 `gemini-3.5-flash-lite`；模型可用性與配額仍以 Google 帳戶當下狀態為準。
+
+### 測試前請留意
+GitHub Pages 直接從瀏覽器呼叫 Gemini 僅供個人原型測試。API Key 可能透過瀏覽器開發者工具被檢視；請使用專用測試 Key，設定網站來源與 API 限制，並留意可能費用。正式公開服務應改用安全的伺服器端代理或受控的 Firebase AI Logic 架構。

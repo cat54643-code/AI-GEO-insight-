@@ -130,7 +130,15 @@
             <span class="choice-tag blue-tag">B 軌</span><span class="choice-icon blue-icon">↗</span><h2>外部 AI 平台實測</h2><p>前往 ChatGPT、Gemini 或 Perplexity 測試，再把回答貼回來分析。</p><ul><li>使用自己的 AI 平台帳號</li><li>觀察消費者端介面回答</li><li>不消耗 GEO Insight API 額度</li></ul><span class="choice-status">目前可操作：產生問題與貼上回答</span><span class="choice-arrow">→</span>
           </button>
         </div>
-        <div class="mode-footnote"><span>ⓘ</span><p>Gemini API 測試會使用你自己的 API Key，可能受 Google 免費額度、速率限制與帳戶計費設定影響；請先閱讀下方安全提醒。</p></div>
+        <div class="mode-footnote mode-api-guide">
+          <span class="mode-info-icon">ⓘ</span>
+          <div>
+            <strong>使用 Gemini API 前，請先準備 API Key</strong>
+            <p>操作步驟：① 點選「Gemini API 測試」 ② 在下一頁點「前往 Google AI Studio 建立 API Key」並登入 Google 帳號 ③ 建立後複製 API Key，貼回 GEO Insight 的欄位，再選擇模型與問題即可測試。</p>
+            <p class="mode-security-copy"><b>安全提醒：</b>本版本使用 GitHub Pages 前端直接呼叫 Gemini，API Key 會在瀏覽器送出，無法視為機密。請只用自己的測試 Key，設定網站來源限制及 API 限制；不要貼到 GitHub 程式碼、聊天群組或公開截圖。若懷疑外洩，請立即到 Google AI Studio 撤銷並重新建立。API 使用量可能受免費額度、速率限制及帳戶計費設定影響。</p>
+            <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">前往 Google AI Studio 建立 API Key ↗</a>
+          </div>
+        </div>
         <button class="btn btn-quiet back-link" data-go="setup">← 返回品牌資料</button>
       </section>
 
@@ -141,13 +149,20 @@
         </div>
         <div class="panel gemini-panel">
           <div class="panel-heading"><div><span class="panel-kicker">CONNECT GEMINI</span><h2>設定 API 連線</h2><p class="prompt-hint">API Key 僅用於目前瀏覽器工作階段，不會寫入 GEO Insight 的 LocalStorage；關閉或重新整理頁面後需重新輸入。</p></div></div>
-          <label class="field"><span>Gemini API Key <i>＊</i></span><input id="geminiApiKey" type="password" autocomplete="off" placeholder="貼上 Google AI Studio 建立的 API Key"></label>
+          <label class="field"><span>Gemini API Key <i>＊</i></span>
+            <div class="api-key-row"><input id="geminiApiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 Google AI Studio 建立的 API Key"><button type="button" class="btn btn-outline api-key-toggle" id="toggleGeminiKey">顯示</button></div>
+          </label>
           <div class="gemini-controls">
             <label class="field"><span>模型</span><select id="geminiModel"><option value="gemini-3.8-flash">Gemini 3.8 Flash（建議）</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option></select></label>
             <label class="field"><span>本次測試問題</span><select id="geminiPromptSelect"></select></label>
           </div>
-          <div class="gemini-actions"><button class="btn btn-primary" id="runGemini">使用 Gemini 產生回答 →</button><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">前往 Google AI Studio 建立 API Key ↗</a></div>
-          <div class="gemini-warning"><strong>重要安全提醒</strong><p>這是 GitHub Pages 前端測試模式，API Key 會在瀏覽器中用來呼叫 Google API，因此不適合正式公開服務。請為 API Key 設定網站來源限制與 API 限制，並留意 Google 帳戶的免費額度、用量及可能費用。不要把 Key 貼到 GitHub 程式碼或公開截圖。</p></div>
+          <div class="gemini-actions"><button class="btn btn-primary" id="runGemini">使用 Gemini 產生回答 →</button><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">尚未有 Key？前往 Google AI Studio 建立 ↗</a></div>
+          <ol class="gemini-setup-steps">
+            <li>登入 Google AI Studio，進入 API keys 頁面。</li>
+            <li>選擇建立 API Key，完成後複製金鑰。</li>
+            <li>回到本頁貼上 Key，選擇模型與問題，再按「使用 Gemini 產生回答」。</li>
+          </ol>
+          <div class="gemini-warning"><strong>重要安全提醒｜僅供個人測試</strong><p>這是 GitHub Pages 前端測試模式，API Key 會由瀏覽器直接送往 Google API，使用者可能透過瀏覽器工具檢視請求，因此不適合正式公開服務。請建立專用測試 Key、設定網站來源限制及 API 限制，並監控用量與可能費用。不要將 Key 寫入程式碼、上傳 GitHub 或放進公開截圖；若疑似外洩，請立即撤銷該 Key 並重新建立。</p></div>
           <div class="gemini-result-wrap"><div class="panel-heading"><div><span class="panel-kicker">MODEL RESPONSE</span><h2>Gemini 回答</h2></div><span id="geminiStatus" class="optional-label">尚未執行</span></div><textarea id="geminiResult" rows="8" readonly placeholder="執行測試後，Gemini 回答會顯示在這裡。"></textarea><div class="paste-actions"><span>可將回答加入下方分析區，與其他 AI 平台結果一起分析。</span><button class="btn btn-outline" id="useGeminiAnswer" disabled>加入分析內容</button></div></div>
         </div>
         <button class="btn btn-quiet back-link" data-go="mode">← 返回選擇健檢方式</button>

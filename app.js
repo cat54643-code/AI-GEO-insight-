@@ -218,11 +218,17 @@ async function runGeminiTest() {
   const model = $("#geminiModel").value;
   const promptIndex = Number($("#geminiPromptSelect").value || 0);
   const prompt = getPrompts()[promptIndex];
+
   if (!apiKey) {
-    showToast("請先輸入 Gemini API Key");
+    showToast("請先依照頁面步驟建立並貼上 Gemini API Key");
     $("#geminiApiKey").focus();
     return;
   }
+  if (!prompt) {
+    showToast("目前沒有可測試的問題，請返回品牌設定重新產生。");
+    return;
+  }
+
   const button = $("#runGemini");
   const status = $("#geminiStatus");
   const result = $("#geminiResult");
@@ -231,36 +237,61 @@ async function runGeminiTest() {
   status.textContent = "連線中";
   result.value = "";
   $("#useGeminiAnswer").disabled = true;
+
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
+        generationConfig: { maxOutputTokens: 900 }
       })
     });
-    const data = await response.json();
+
+    let data = {};
+    try { data = await response.json(); }
+    catch (_) { throw new Error(`Google API 回傳非 JSON 內容（HTTP ${response.status}）。請稍後重試。`); }
+
     if (!response.ok) {
-      const message = data?.error?.message || `HTTP ${response.status}`;
-      throw new Error(message);
+      const apiMessage = data?.error?.message || "Google API 未提供詳細錯誤訊息。";
+      const apiStatus = data?.error?.status || "";
+      let nextStep = "請確認 API Key 是否正確、模型是否可用，以及網路是否正常。";
+      if (response.status === 400) nextStep = "請確認模型名稱與請求格式；也可能是 API Key 所屬專案或 API 設定不符合要求。";
+      if (response.status === 401 || response.status === 403) nextStep = "請確認 Key 是否有效、是否已啟用 Gemini API，以及 Key 的網站來源/API 限制是否擋住目前 GitHub Pages 網址。";
+      if (response.status === 404) nextStep = "找不到指定模型或模型不支援此 API。請改選清單中的另一個模型。";
+      if (response.status === 429) nextStep = "目前已達速率或免費額度限制。請稍後再試，並到 Google AI Studio 檢查用量與專案計費設定。";
+      if (response.status >= 500) nextStep = "Google API 服務暫時異常，請稍後重試。";
+      throw new Error(`HTTP ${response.status}${apiStatus ? ` (${apiStatus})` : ""}：${apiMessage}\n\n建議處理：${nextStep}`);
     }
-    const text = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => p.text || "").join("\n").trim();
-    if (!text) throw new Error("Gemini 沒有回傳文字，請檢查模型回覆或安全設定。");
+
+    const candidate = (data.candidates || []).find(c => c.content?.parts?.length);
+    const text = (candidate?.content?.parts || [])
+      .map(part => part.text || "")
+      .filter(Boolean)
+      .join("\n")
+      .trim();
+
+    if (!text) {
+      const blockReason = data.promptFeedback?.blockReason;
+      throw new Error(blockReason
+        ? `這次請求遭安全政策阻擋（${blockReason}）。請調整問題後重試。`
+        : "Gemini 沒有回傳可讀取的文字。請檢查模型回覆或安全設定。");
+    }
+
     result.value = text;
     status.textContent = `完成｜${model}`;
     $("#useGeminiAnswer").disabled = false;
     showToast("Gemini 回答已產生");
   } catch (error) {
     status.textContent = "執行失敗";
-    result.value = `Gemini API 呼叫失敗：${error.message}\n\n請確認 API Key、模型存取權、網路連線與 Google AI Studio 用量限制。`;
-    showToast("Gemini API 呼叫失敗，請查看錯誤訊息");
+    result.value = `Gemini API 呼叫失敗：\n${error.message}\n\n排查順序：\n1. 確認貼上的 Key 完整且沒有多餘空格。\n2. 確認 Key 是在 Google AI Studio 建立，且未被撤銷。\n3. 檢查 Key 的網站來源限制是否包含目前 GitHub Pages 網址。\n4. 檢查 Google AI Studio 的模型可用性、用量與速率限制。\n5. 若仍失敗，請把這段錯誤訊息（遮住 API Key）提供給我協助判斷。`;
+    showToast("Gemini API 呼叫失敗，請查看詳細錯誤與排查步驟");
   } finally {
     button.disabled = false;
     button.textContent = "使用 Gemini 產生回答 →";
   }
 }
-
 function addGeminiAnswerToAnalysis() {
   const text = $("#geminiResult").value.trim();
   if (!text) return;
@@ -331,6 +362,12 @@ function init() {
   $("#chooseAuto").addEventListener("click", () => goTo("gemini"));
   $("#chooseExternal").addEventListener("click", () => goTo("external"));
   $("#runGemini").addEventListener("click", runGeminiTest);
+  $("#toggleGeminiKey").addEventListener("click", () => {
+    const input = $("#geminiApiKey");
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    $("#toggleGeminiKey").textContent = showing ? "顯示" : "隱藏";
+  });
   $("#useGeminiAnswer").addEventListener("click", addGeminiAnswerToAnalysis);
 
   $("#platformTabs").addEventListener("click", event => {
