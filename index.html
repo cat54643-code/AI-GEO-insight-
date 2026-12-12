@@ -33,8 +33,8 @@
         <p>第一版原型資料保存在目前瀏覽器，不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 1.1
-        <span class="footer-version">v1.0.0</span>
+        <span class="status-dot"></span> Prototype 1.2
+        <span class="footer-version">v1.2.0</span>
       </div>
     </aside>
 
@@ -51,12 +51,12 @@
       <section class="page active" id="page-home">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-line"></span>TAIWAN AI BRAND INTELLIGENCE</div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>GEO Insight : Spotting Brand Trends</div>
             <h1>你的品牌，<br><em>在 AI 世界裡</em>被看見了嗎？</h1>
             <p class="hero-description">免費檢查品牌在 AI 回答中的提及、推薦、競品差距與引用來源。讓每個品牌，都有機會理解自己的 AI 能見度。</p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-large" data-go="setup">開始免費健檢 <span>→</span></button>
-              <button class="btn btn-quiet" data-go="dashboard">查看示意儀表板</button>
+              <button class="geo-check-link" data-go="dashboard">GEO健檢項目 <span>→</span></button>
             </div>
             <div class="hero-trust"><span>✓</span> 免註冊　<span>✓</span> 不需信用卡　<span>✓</span> 報告自行下載</div>
           </div>
@@ -124,14 +124,33 @@
         <div class="brand-summary" id="brandSummary"></div>
         <div class="mode-choice-grid">
           <button class="mode-choice" id="chooseAuto">
-            <span class="choice-tag">A 軌</span><span class="choice-icon">✳</span><h2>網站內自動健檢</h2><p>由 GEO Insight 透過平台提供的模型額度取得 AI 回答，再自動分析。</p><ul><li>不需自行操作其他 AI 網站</li><li>統一問題與分析流程</li><li>需有可用的免費模型額度</li></ul><span class="choice-status">原型展示：使用示意資料</span><span class="choice-arrow">→</span>
+            <span class="choice-tag">A 軌</span><span class="choice-icon">✳</span><h2>Gemini API 測試</h2><p>在網站內選擇一題，由 Gemini 產生回答；可逐題測試後匯入分析。</p><ul><li>不需切換到其他 AI 網站</li><li>一次測試一個問題</li><li>需自行建立 Gemini API Key</li></ul><span class="choice-status">可使用 Gemini API 進行實際測試</span><span class="choice-arrow">→</span>
           </button>
           <button class="mode-choice" id="chooseExternal">
             <span class="choice-tag blue-tag">B 軌</span><span class="choice-icon blue-icon">↗</span><h2>外部 AI 平台實測</h2><p>前往 ChatGPT、Gemini 或 Perplexity 測試，再把回答貼回來分析。</p><ul><li>使用自己的 AI 平台帳號</li><li>觀察消費者端介面回答</li><li>不消耗 GEO Insight API 額度</li></ul><span class="choice-status">目前可操作：產生問題與貼上回答</span><span class="choice-arrow">→</span>
           </button>
         </div>
-        <div class="mode-footnote"><span>ⓘ</span><p>自動模式未來需由管理者完成 API 與安全代理設定。此原型不會連線第三方 API，也不會產生費用。</p></div>
+        <div class="mode-footnote"><span>ⓘ</span><p>Gemini API 測試會使用你自己的 API Key，可能受 Google 免費額度、速率限制與帳戶計費設定影響；請先閱讀下方安全提醒。</p></div>
         <button class="btn btn-quiet back-link" data-go="setup">← 返回品牌資料</button>
+      </section>
+
+      <section class="page" id="page-gemini">
+        <div class="page-title-row">
+          <div><span class="eyebrow">GEMINI API TEST</span><h1>Gemini API 品牌測試</h1><p>使用自己的 API Key，直接取得 Gemini 對品牌問題的回答。</p></div>
+          <span class="source-chip">實際 API 測試</span>
+        </div>
+        <div class="panel gemini-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">CONNECT GEMINI</span><h2>設定 API 連線</h2><p class="prompt-hint">API Key 僅用於目前瀏覽器工作階段，不會寫入 GEO Insight 的 LocalStorage；關閉或重新整理頁面後需重新輸入。</p></div></div>
+          <label class="field"><span>Gemini API Key <i>＊</i></span><input id="geminiApiKey" type="password" autocomplete="off" placeholder="貼上 Google AI Studio 建立的 API Key"></label>
+          <div class="gemini-controls">
+            <label class="field"><span>模型</span><select id="geminiModel"><option value="gemini-3.8-flash">Gemini 3.8 Flash（建議）</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option></select></label>
+            <label class="field"><span>本次測試問題</span><select id="geminiPromptSelect"></select></label>
+          </div>
+          <div class="gemini-actions"><button class="btn btn-primary" id="runGemini">使用 Gemini 產生回答 →</button><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">前往 Google AI Studio 建立 API Key ↗</a></div>
+          <div class="gemini-warning"><strong>重要安全提醒</strong><p>這是 GitHub Pages 前端測試模式，API Key 會在瀏覽器中用來呼叫 Google API，因此不適合正式公開服務。請為 API Key 設定網站來源限制與 API 限制，並留意 Google 帳戶的免費額度、用量及可能費用。不要把 Key 貼到 GitHub 程式碼或公開截圖。</p></div>
+          <div class="gemini-result-wrap"><div class="panel-heading"><div><span class="panel-kicker">MODEL RESPONSE</span><h2>Gemini 回答</h2></div><span id="geminiStatus" class="optional-label">尚未執行</span></div><textarea id="geminiResult" rows="8" readonly placeholder="執行測試後，Gemini 回答會顯示在這裡。"></textarea><div class="paste-actions"><span>可將回答加入下方分析區，與其他 AI 平台結果一起分析。</span><button class="btn btn-outline" id="useGeminiAnswer" disabled>加入分析內容</button></div></div>
+        </div>
+        <button class="btn btn-quiet back-link" data-go="mode">← 返回選擇健檢方式</button>
       </section>
 
       <section class="page" id="page-external">
@@ -189,7 +208,7 @@
             <span class="report-label">AI BRAND HEALTH CHECK</span>
             <h2><span id="reportBrandName">好日子</span><br>品牌 AI 能見度健檢報告</h2>
             <p id="reportDate">測試日期：示意資料</p>
-            <div class="report-cover-bottom"><span>TAIWAN MARKET</span><span>TRADITIONAL CHINESE</span></div>
+            <div class="report-cover-bottom"><span>GEO INSIGHT : SPOTTING BRAND TRENDS</span><span>TRADITIONAL CHINESE</span></div>
           </div>
           <div class="report-content">
             <div class="report-section"><span class="report-section-no">01 / OVERVIEW</span><h3>品牌整體表現</h3><div class="report-kpis"><div><small>品牌提及率</small><strong id="reportMention">66.7%</strong></div><div><small>品牌推薦率</small><strong id="reportRecommend">33.3%</strong></div><div><small>Share of Voice</small><strong id="reportSov">40.0%</strong></div><div><small>官網引用率</small><strong id="reportCitation">25.0%</strong></div></div></div>
@@ -201,7 +220,7 @@
         <p class="print-help">提示：點擊「下載／列印 PDF」後，在列印視窗的目的地選擇「另存為 PDF」。</p>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 1.1 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 1.2 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

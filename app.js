@@ -1,6 +1,5 @@
-/* GEO Insight Prototype 1.1
-   This is a front-end prototype only.
-   No AI API is connected. Automatic mode uses clearly labelled demo data. */
+/* GEO Insight Prototype 1.2
+   Gemini direct API connection is provided for personal prototyping only. */
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -26,7 +25,7 @@ const state = {
 
 const pageNames = {
   home: "首頁總覽", setup: "品牌設定", mode: "選擇健檢方式",
-  external: "外部 AI 實測", dashboard: "分析儀表板", report: "報告預覽"
+  external: "外部 AI 實測", gemini: "Gemini API 測試", dashboard: "分析儀表板", report: "報告預覽"
 };
 
 const defaultPrompts = [
@@ -56,6 +55,7 @@ function goTo(page) {
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (page === "mode") renderBrandSummary();
   if (page === "external") renderPrompts();
+  if (page === "gemini") renderGeminiPromptOptions();
   if (page === "report") syncReport();
 }
 
@@ -207,10 +207,77 @@ function analyzePastedAnswers() {
   goTo("dashboard");
 }
 
+function renderGeminiPromptOptions() {
+  const select = $("#geminiPromptSelect");
+  if (!select) return;
+  select.innerHTML = getPrompts().map((prompt, i) => `<option value="${i}">問題 ${i + 1}：${escapeHtml(defaultPrompts[i](state.brand))}</option>`).join("");
+}
+
+async function runGeminiTest() {
+  const apiKey = $("#geminiApiKey").value.trim();
+  const model = $("#geminiModel").value;
+  const promptIndex = Number($("#geminiPromptSelect").value || 0);
+  const prompt = getPrompts()[promptIndex];
+  if (!apiKey) {
+    showToast("請先輸入 Gemini API Key");
+    $("#geminiApiKey").focus();
+    return;
+  }
+  const button = $("#runGemini");
+  const status = $("#geminiStatus");
+  const result = $("#geminiResult");
+  button.disabled = true;
+  button.textContent = "Gemini 回答生成中…";
+  status.textContent = "連線中";
+  result.value = "";
+  $("#useGeminiAnswer").disabled = true;
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const message = data?.error?.message || `HTTP ${response.status}`;
+      throw new Error(message);
+    }
+    const text = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => p.text || "").join("\n").trim();
+    if (!text) throw new Error("Gemini 沒有回傳文字，請檢查模型回覆或安全設定。");
+    result.value = text;
+    status.textContent = `完成｜${model}`;
+    $("#useGeminiAnswer").disabled = false;
+    showToast("Gemini 回答已產生");
+  } catch (error) {
+    status.textContent = "執行失敗";
+    result.value = `Gemini API 呼叫失敗：${error.message}\n\n請確認 API Key、模型存取權、網路連線與 Google AI Studio 用量限制。`;
+    showToast("Gemini API 呼叫失敗，請查看錯誤訊息");
+  } finally {
+    button.disabled = false;
+    button.textContent = "使用 Gemini 產生回答 →";
+  }
+}
+
+function addGeminiAnswerToAnalysis() {
+  const text = $("#geminiResult").value.trim();
+  if (!text) return;
+  state.platform = "Gemini";
+  $("#platformTabs").querySelectorAll("[data-platform]").forEach(tab => tab.classList.toggle("active", tab.dataset.platform === "Gemini"));
+  const answerBox = $("#answerText");
+  const existing = answerBox.value.trim();
+  answerBox.value = existing ? `${existing}\n\n【Gemini API 回答】\n${text}` : text;
+  $("#pasteStatus").textContent = "已加入 Gemini API 回答";
+  showToast("已加入外部 AI 分析內容");
+  goTo("external");
+}
+
 function exportBackup() {
   const data = {
     product: "GEO Insight",
-    version: "1.0.0",
+    version: "1.2.0",
     exportedAt: new Date().toISOString(),
     brand: state.brand,
     answers: state.answers,
@@ -261,8 +328,10 @@ function init() {
     goTo("mode");
   });
 
-  $("#chooseAuto").addEventListener("click", demoAutoCheck);
+  $("#chooseAuto").addEventListener("click", () => goTo("gemini"));
   $("#chooseExternal").addEventListener("click", () => goTo("external"));
+  $("#runGemini").addEventListener("click", runGeminiTest);
+  $("#useGeminiAnswer").addEventListener("click", addGeminiAnswerToAnalysis);
 
   $("#platformTabs").addEventListener("click", event => {
     const tab = event.target.closest("[data-platform]");

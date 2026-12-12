@@ -138,3 +138,20 @@ a { color: inherit; }
   body { background: white; }.sidebar, .topbar, .main-footer, .page-title-row, .print-help, .toast { display: none !important; }.main-area { margin: 0; padding: 0; }.page { display: none !important; }.page#page-report { display: block !important; }.report-sheet { border: 0; box-shadow: none; max-width: none; }.report-cover { min-height: 260px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }.report-content { padding: 30px 42px; }.report-section { break-inside: avoid; }.report-disclaimer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 .prompt-hint { margin: 5px 0 0; color: #8c8fa1; font-size: 11px; line-height: 1.6; }
+
+/* GEO Insight 1.2 updates */
+.geo-check-link { display: inline-flex; align-items: center; gap: 12px; border: 1px solid #e6e1ff; border-radius: 11px; background: #fff; color: #6d5bd0; padding: 12px 17px; font-size: 13px; font-weight: 800; box-shadow: 0 7px 20px rgba(72,58,150,.09); transition: .2s; }
+.geo-check-link:hover { background: #f7f5ff; border-color: #c9c0ff; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(72,58,150,.14); }
+.geo-check-link span { font-size: 18px; line-height: 1; }
+.gemini-panel { max-width: 900px; }
+.gemini-controls { display: grid; grid-template-columns: minmax(180px,.7fr) minmax(260px,1.3fr); gap: 14px; margin-top: 14px; }
+.gemini-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 18px; }
+.gemini-actions a { color: #7162d8; font-size: 11px; text-decoration: none; }
+.gemini-actions a:hover { text-decoration: underline; }
+.gemini-warning { margin-top: 20px; padding: 14px 16px; border: 1px solid #f1e4c8; border-radius: 11px; background: #fffaf0; color: #94733a; }
+.gemini-warning strong { font-size: 12px; }
+.gemini-warning p { margin: 6px 0 0; font-size: 11px; line-height: 1.8; color: #907e5d; }
+.gemini-result-wrap { margin-top: 23px; padding-top: 20px; border-top: 1px solid var(--line); }
+.gemini-result-wrap textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 13px; color: #565a70; line-height: 1.8; resize: vertical; }
+#runGemini:disabled { opacity: .65; cursor: wait; }
+@media (max-width:760px) { .geo-check-link { padding: 11px 15px; font-size: 12px; } .gemini-controls { grid-template-columns: 1fr; } .gemini-actions { align-items: stretch; flex-direction: column; } .gemini-actions .btn { width: 100%; } .gemini-warning { padding: 12px; } }

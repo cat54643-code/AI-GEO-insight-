@@ -1,4 +1,4 @@
-# GEO Insight — Prototype 1.1
+# GEO Insight — Prototype 1.2
 
 免費 AI 品牌能見度健檢工具的前端介面原型。
 
@@ -62,3 +62,13 @@
 2. 確認品牌欄位、測試問題及報告內容。
 3. 強化回答匯入格式及分析規則。
 4. 再設計 Gemini API 安全代理及免費額度控管。
+
+
+## v1.2 更新
+- 首頁入口調整為白底紫字「GEO健檢項目 →」。
+- Hero 英文標語更新為 `GEO Insight : Spotting Brand Trends`。
+- 新增 Gemini API 測試頁：使用者輸入自己的 Google AI Studio API Key，選擇問題與模型後呼叫 Gemini `generateContent`。
+- API Key 僅留在當前頁面輸入欄位，不寫入 LocalStorage；重新整理後需重新輸入。
+
+### Gemini API 安全注意
+此為 GitHub Pages 前端原型測試，瀏覽器端呼叫 API 會暴露使用中的 API Key，僅適合個人測試，不適合公開正式服務。請在 Google AI Studio 限制 API Key 的網站來源與 API 使用範圍，並監控用量及可能費用。正式上線應改由伺服器端代理或具備安全機制的服務處理金鑰。免費額度與模型可用性依 Google 當時政策、帳戶與專案而定。
