@@ -34,8 +34,8 @@
         <p>所有資料只存在你目前的瀏覽器，不需輸入任何 API Key，也不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 2.0
-        <span class="footer-version">v2.0.0</span>
+        <span class="status-dot"></span> Prototype 2.1
+        <span class="footer-version">v2.1.0</span>
       </div>
     </aside>
 
@@ -124,17 +124,22 @@
         </div>
         <div class="brand-summary" id="brandSummary"></div>
         <div class="panel">
-          <div class="panel-heading"><div><span class="panel-kicker">TEST PROMPTS</span><h2>本次健檢問題</h2><p class="prompt-hint">請每一題都開一個「新對話」再貼上，避免前面的對話影響回答。已附上字數與純文字要求。</p></div><button class="btn btn-outline btn-small" id="copyAllPrompts">複製全部問題</button></div>
+          <div class="panel-heading"><div><span class="panel-kicker">TEST PROMPTS</span><h2>本次健檢問題</h2><p class="prompt-hint">請每一題都開一個「新對話」再貼上，避免前面的對話影響回答。每題下方標示該題會影響的數值與權重（六題合計 100%）。</p></div><button class="btn btn-outline btn-small" id="copyAllPrompts">複製全部問題</button></div>
           <div class="prompt-list" id="promptList"></div>
         </div>
         <div class="external-links"><span>開啟測試平台：</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a><a href="https://www.perplexity.ai/" target="_blank" rel="noopener">Perplexity ↗</a></div>
         <div class="panel paste-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">PASTE AI ANSWERS</span><h2>貼上 AI 回答</h2><p class="prompt-hint">先選擇你使用的平台，再把每一題的回答貼到對應欄位。可以只測一個平台，也可以三個都測；沒貼的題目不會列入計算。</p></div></div>
+          <div class="panel-heading"><div><span class="panel-kicker">PASTE AI ANSWERS</span><h2>貼上 AI 回答</h2><p class="prompt-hint">先選「測試者」與「AI 平台」，再把每題回答貼到欄位。可新增測試者 A、B、C…（每位測試者用自己的帳號詢問），系統會以綜合平均分計算；沒貼的題目不會列入計算。</p></div></div>
+          <div class="history-note" id="historyNote"><span>ⓘ</span><p>提醒：AI 會依使用者過往的對話歷程與個人偏好調整答案，單一帳號的結果可能偏向你自己熟悉的品牌。<b>建議邀請多位不同使用者或帳號（至少 3 位）共同測試</b>，系統會以綜合平均分呈現，結果會更接近一般消費者實際看到的內容。</p></div>
+          <div class="tab-label">測試者</div>
+          <div class="platform-tabs" id="testerTabs"></div>
+          <div class="tab-label">AI 平台</div>
           <div class="platform-tabs" id="platformTabs">
             <button class="platform-tab active" data-platform="ChatGPT">ChatGPT</button><button class="platform-tab" data-platform="Gemini">Gemini</button><button class="platform-tab" data-platform="Perplexity">Perplexity</button><button class="platform-tab" data-platform="其他">其他</button>
           </div>
+          <div class="answer-scope">目前填寫：<b id="answerScope"></b></div>
           <div class="answer-fields" id="answerFields"></div>
-          <div class="paste-actions"><span id="pasteStatus">尚未貼上回答</span><div class="paste-buttons"><button class="btn btn-outline" id="clearPlatform">清除此平台</button><button class="btn btn-primary" id="analyzePasted">分析全部回答並產生報告 →</button></div></div>
+          <div class="paste-actions"><span id="pasteStatus">尚未貼上回答</span><div class="paste-buttons"><button class="btn btn-outline" id="removeTester">刪除此測試者</button><button class="btn btn-outline" id="clearPlatform">清除目前欄位</button><button class="btn btn-primary" id="analyzePasted">分析全部回答並產生報告 →</button></div></div>
         </div>
         <button class="btn btn-quiet back-link" data-go="setup">← 返回品牌資料</button>
       </section>
@@ -146,6 +151,10 @@
         </div>
         <div class="empty-note" id="dashEmpty">還沒有可分析的回答。請先到「貼上 AI 回答」頁面貼上至少一題的回答（建議每題 200 字以上），這裡的數字就會依你的內容計算。<button class="btn btn-primary btn-small" data-go="external">前往貼上回答 →</button></div>
         <div class="dashboard-meta" id="dashboardMeta"></div>
+        <div class="dashboard-grid score-grid">
+          <article class="panel score-panel"><div class="panel-heading"><div><span class="panel-kicker">COMPOSITE SCORE</span><h2>綜合平均分</h2></div></div><div class="score-main"><strong id="scoreTotal">—</strong><span>/ 100</span><em id="scoreLabel"></em></div><p class="muted-note" id="scoreMeta"></p><div class="report-table score-table" id="scoreQTable"></div></article>
+          <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">TESTERS</span><h2>各測試者分數</h2></div><span class="chart-unit">0–100 分</span></div><div class="bar-chart" id="testerChart"></div><p class="chart-footnote" id="consistencyNote"></p></article>
+        </div>
         <div class="metric-grid">
           <article class="metric-card"><div class="metric-top"><span>品牌提及率</span><span class="metric-icon lavender">◎</span></div><strong id="mentionMetric">—</strong><small id="mentionSub">尚無資料</small><div class="metric-track"><i id="mentionBar" style="width:0%"></i></div></article>
           <article class="metric-card"><div class="metric-top"><span>品牌推薦率</span><span class="metric-icon mint">↗</span></div><strong id="recommendMetric">—</strong><small id="recommendSub">尚無資料</small><div class="metric-track mint-track"><i id="recommendBar" style="width:0%"></i></div></article>
@@ -160,7 +169,7 @@
           <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">TOP SOURCES</span><h2>常見引用來源</h2></div><span class="optional-label" id="sourceNote"></span></div><div class="source-list" id="sourceList"></div></article>
           <article class="panel insight-panel"><div class="panel-heading"><div><span class="panel-kicker">GEO OPPORTUNITIES</span><h2>改善方向</h2></div><span class="sparkle">✧</span></div><div id="insightList"></div></article>
         </div>
-        <div class="dashboard-bottom"><span>ⓘ 數據依你貼上的回答即時計算，屬規則式文字分析，建議搭配原始回答人工複核。</span><button class="btn btn-outline" data-go="setup">重新設定品牌</button></div>
+        <div class="dashboard-bottom"><span>ⓘ 數據依你貼上的回答即時計算，屬規則式文字分析，建議搭配原始回答人工複核。AI 會受使用者過往對話歷程與偏好影響，建議多位測試者共同測試，以綜合平均分為準。</span><button class="btn btn-outline" data-go="setup">重新設定品牌</button></div>
       </section>
 
       <section class="page" id="page-report">
@@ -177,10 +186,10 @@
             <div class="report-cover-bottom"><span>GEO INSIGHT : SPOTTING BRAND TRENDS</span><span>TRADITIONAL CHINESE</span></div>
           </div>
           <div class="report-content">
-            <div class="report-section"><span class="report-section-no">01 / OVERVIEW</span><h3>品牌整體表現</h3><div class="report-kpis"><div><small>品牌提及率</small><strong id="reportMention">—</strong></div><div><small>品牌推薦率</small><strong id="reportRecommend">—</strong></div><div><small>Share of Voice</small><strong id="reportSov">—</strong></div><div><small>官網引用率</small><strong id="reportCitation">—</strong></div></div><p id="reportSummary"></p></div>
-            <div class="report-section"><span class="report-section-no">02 / COMPETITORS</span><h3>競品觀察</h3><p id="reportCompText"></p><div class="report-table" id="reportCompTable"></div></div>
-            <div class="report-section"><span class="report-section-no">03 / PLATFORMS</span><h3>各 AI 平台表現</h3><div class="report-table" id="reportPlatformTable"></div></div>
-            <div class="report-section"><span class="report-section-no">04 / QUESTIONS</span><h3>各題表現</h3><div class="report-table" id="reportQuestionTable"></div></div>
+            <div class="report-section"><span class="report-section-no">01 / COMPOSITE SCORE</span><h3>綜合平均分</h3><div class="report-score"><strong id="reportScore">—</strong><span>/ 100</span><em id="reportScoreLabel"></em></div><p id="reportScoreText"></p><div class="report-table score-table" id="reportQuestionTable"></div></div>
+            <div class="report-section"><span class="report-section-no">02 / TESTERS &amp; PLATFORMS</span><h3>測試者與平台表現</h3><p id="reportTesterText"></p><div class="report-table" id="reportTesterTable"></div><div class="report-table" id="reportPlatformTable" style="margin-top:12px"></div></div>
+            <div class="report-section"><span class="report-section-no">03 / OVERVIEW</span><h3>品牌能見度指標</h3><div class="report-kpis"><div><small>品牌提及率</small><strong id="reportMention">—</strong></div><div><small>品牌推薦率</small><strong id="reportRecommend">—</strong></div><div><small>Share of Voice</small><strong id="reportSov">—</strong></div><div><small>官網引用率</small><strong id="reportCitation">—</strong></div></div><p id="reportSummary"></p></div>
+            <div class="report-section"><span class="report-section-no">04 / COMPETITORS</span><h3>競品觀察</h3><p id="reportCompText"></p><div class="report-table" id="reportCompTable"></div></div>
             <div class="report-section"><span class="report-section-no">05 / SOURCES &amp; SENTIMENT</span><h3>引用來源與品牌情緒</h3><p id="reportSourceText"></p></div>
             <div class="report-section"><span class="report-section-no">06 / GEO ACTIONS</span><h3>建議優先改善事項</h3><ol id="reportActions"></ol></div>
             <div class="report-disclaimer" id="reportDisclaimer"></div>
@@ -189,7 +198,7 @@
         <p class="print-help">提示：點擊「下載／列印 PDF」後，在列印視窗的目的地選擇「另存為 PDF」。</p>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.0 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.1 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
