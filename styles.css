@@ -176,3 +176,22 @@ a { color: inherit; }
   .api-key-row { align-items: stretch; }
   .api-key-toggle { min-width: 54px; }
 }
+
+/* GEO Insight 2.0: B 方案專用樣式 */
+.answer-fields { display: grid; gap: 14px; }
+.answer-field span small { color: #a2a4b2; }
+.blind-tag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 5px; background: #eaf3ff; color: #5e8ec8; font-size: 9px; font-style: normal; font-weight: 700; }
+.paste-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.paste-buttons .btn { width: auto; }
+.empty-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: #fff9e9; border: 1px solid #f7edce; color: #a38e62; border-radius: 12px; padding: 14px 17px; margin-bottom: 16px; font-size: 11px; line-height: 1.8; }
+.empty-note .btn { width: auto; }
+.muted-note { color: #a1a3b1; font-size: 10px; line-height: 1.8; margin: 8px 0 0; }
+.report-section p { margin: 10px 0 0; }
+.report-section .report-table { margin-top: 12px; }
+.report-section ol li { margin-bottom: 8px; }
+.report-section ol li b { color: #55596e; }
+@media (max-width: 760px) {
+  .paste-actions { flex-direction: column; align-items: stretch; }
+  .paste-buttons { flex-direction: column; }
+  .paste-buttons .btn, .empty-note .btn { width: 100%; }
+}
