@@ -1,4 +1,4 @@
-/* GEO Insight 2.1
+/* GEO Insight 2.2
    只保留「B 方案」：複製問題 → 到自己的 AI app 詢問 → 貼回答案 → 即時分析。
    不使用任何 API Key，也不會把資料傳到任何伺服器。
    重點：儀表板與報告每次顯示時，都「重新讀取目前儲存的回答並重新計算」，不再使用快取或寫死的示意數字。 */
@@ -22,6 +22,12 @@
     platform: 'ChatGPT',
     page: 'home'
   };
+
+  /* ========== 使用統計（GA4）==========
+     只送「操作次數與數量」，絕不送出品牌名稱、競品、網址或任何貼上的 AI 回答內容。 */
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) { /* 追蹤失敗不影響功能 */ }
+  }
 
   /* ========== 小工具 ========== */
   function $(id) { return document.getElementById(id); }
@@ -413,6 +419,7 @@
       name = 'setup';
     }
     state.page = name;
+    track('page_view', { page_title: PAGE_TITLES[name], page_location: location.origin + location.pathname + '#' + name, page_path: '/' + name });
     qsa('.page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + name); });
     qsa('.nav-item').forEach(function (n) { n.classList.toggle('active', n.getAttribute('data-page') === name); });
     var bc = $('breadcrumbCurrent'); if (bc) bc.textContent = PAGE_TITLES[name];
@@ -457,6 +464,7 @@
       state.answers = {}; state.testers = ['A']; state.tester = 'A'; saveAnswers();
       toast('品牌或競品已變更，先前貼上的回答已清除');
     }
+    track('start_check', { industry: b.industry, competitor_count: b.competitors.length });
     showPage('external');
   }
 
@@ -549,6 +557,7 @@
     flushSave();
     state.testers.push(id); state.tester = id;
     saveAnswers(); renderTabs(); renderFields();
+    track('add_tester', { tester_count: state.testers.length });
     toast('已新增' + testerName(id) + '，請用另一位使用者／帳號的 AI 回答');
   }
   function removeTester() {
@@ -559,6 +568,7 @@
     state.testers = state.testers.filter(function (t) { return t !== id; });
     state.tester = state.testers[0];
     saveAnswers(); renderTabs(); renderFields();
+    track('remove_tester', { tester_count: state.testers.length });
     toast('已刪除' + testerName(id));
   }
 
@@ -569,6 +579,7 @@
       toast(res && res.submitted ? '回答太短（需 ' + MIN_VALID_LEN + ' 字以上），無法分析' : '請先貼上至少一題的 AI 回答');
       return;
     }
+    track('analyze_complete', { tester_count: res.byTester.length, platform_count: res.byPlatform.length, valid_answers: res.n, answered_weight: res.score.answeredW });
     toast('已分析 ' + res.n + ' 則有效回答');
     showPage('dashboard');
   }
@@ -777,6 +788,7 @@
       var cp = t.closest('[data-copy]');
       if (cp) {
         var n = +cp.getAttribute('data-copy'), p = prompts()[n];
+        if (p) track('prompt_copy', { question_number: n + 1 });
         if (p) copyText(p.text).then(function (ok) { toast(ok ? '已複製第 ' + (n + 1) + ' 題（請貼到新對話）' : '複製失敗，請手動選取文字'); });
         return;
       }
@@ -784,11 +796,12 @@
       var tt = t.closest('[data-tester]');
       if (tt) { flushSave(); state.tester = tt.getAttribute('data-tester'); renderTabs(); renderFields(); return; }
       var tab = t.closest('[data-platform]');
-      if (tab) { flushSave(); state.platform = tab.getAttribute('data-platform'); renderTabs(); renderFields(); return; }
+      if (tab) { flushSave(); state.platform = tab.getAttribute('data-platform'); track('select_platform', { platform: state.platform }); renderTabs(); renderFields(); return; }
     });
     $('brandForm').addEventListener('submit', onSubmitBrand);
     $('answerFields').addEventListener('input', onAnswerInput);
     $('copyAllPrompts').addEventListener('click', function () {
+      track('prompt_copy_all');
       var all = prompts().map(function (p, i) { return 'Q' + (i + 1) + '. ' + p.text; }).join('\n\n---\n\n');
       copyText(all).then(function (ok) { toast(ok ? '已複製全部問題。請逐題貼到「新對話」，不要貼在同一個對話裡' : '複製失敗'); });
     });
@@ -799,7 +812,17 @@
       prompts().forEach(function (_, i) { delete state.answers[keyOf(state.tester, state.platform, i)]; });
       flushSave(); renderFields(); toast('已清除');
     });
-    $('printReport').addEventListener('click', function () { renderResults(); window.print(); });
+    $('printReport').addEventListener('click', function () { track('report_print'); renderResults(); window.print(); });
+    qsa('.external-links a').forEach(function (a) {
+      a.addEventListener('click', function () { track('open_ai_platform', { platform: a.textContent.replace(/[^A-Za-z]/g, '') }); });
+    });
+    $('feedbackBox').addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-fb]'); if (!btn) return;
+      var v = btn.getAttribute('data-fb');
+      track('report_feedback', { rating: v });
+      qsa('#feedbackBox [data-fb]').forEach(function (x) { x.classList.toggle('active', x === btn); });
+      setText('fbThanks', '謝謝你的回饋！');
+    });
     $('mobileMenu').addEventListener('click', function () { $('sidebar').classList.toggle('open'); });
     window.addEventListener('pagehide', flushSave);
   }

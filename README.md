@@ -1,4 +1,4 @@
-# GEO Insight — Prototype 2.1
+# GEO Insight — Prototype 2.2
 
 免費 AI 品牌能見度健檢工具。**只保留手動貼上回答的 B 方案**，不需任何 API Key。
 
@@ -15,6 +15,14 @@
 - 修復「報告不隨回答更新」：儀表板與報告原本是寫死的示意數字；現在每次進入頁面都重新讀取目前回答並重新計算。
 - 每題一個欄位（依平台分頁），分析可精準對應到題目與平台。
 - 新增平台別與題目別比較、動態改善建議；品牌／競品變更時自動清除舊回答。
+
+## v2.2 變更：GA4 追蹤
+- `index.html` 的 `<head>` 內是標準 gtag.js（G-PHB17EQX5P）。單頁式網站，已關閉預設 page_view，改由 `app.js` 切換頁面時送出。
+- 自訂事件（只送次數與數量，不送品牌名稱、競品、網址或任何回答內容）：
+  `page_view`、`start_check`、`prompt_copy`、`prompt_copy_all`、`open_ai_platform`、`select_platform`、`add_tester`、`remove_tester`、`analyze_complete`、`report_print`、`report_feedback`。
+- 報告頁新增「這份報告對你有幫助嗎？」三選一回饋。
+- GA4 後台：到「管理 → 自訂定義」可把 `rating`、`question_number`、`platform`、`industry`、`tester_count`、`valid_answers` 註冊為自訂維度／指標；把 `analyze_complete`、`report_feedback` 標為關鍵事件。
+- 流量來源請用 UTM 參數（utm_source / utm_medium / utm_campaign）標記每個分享連結。
 
 ## v2.1 變更
 - 每題標示「計入哪個分數、影響哪些數值、權重」：Q1 30%、Q2 10%、Q3 8%、Q4 30%、Q5 7%、Q6 15%（合計 100%）。要調整權重，改 `app.js` 最上方 `QCONF` 的 `w` 即可。

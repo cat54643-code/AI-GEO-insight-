@@ -218,3 +218,10 @@ a { color: inherit; }
 .report-section .report-table + .report-table { margin-top: 12px; }
 @media print { .history-note { display: none; } }
 @media (max-width: 760px) { .score-main strong, .report-score strong { font-size: 44px; } .score-table > div { grid-template-columns: 1.5fr .6fr .9fr; font-size: 9px; } }
+
+/* GEO Insight 2.2: 報告回饋 */
+.feedback-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; background: #fff; border: 1px solid #ececf4; border-radius: 12px; color: #6f7287; font-size: 12px; }
+.feedback-box .btn { width: auto; }
+.feedback-box .btn.active { background: #eeebff; border-color: #b9b0f2; color: #6254c9; }
+.feedback-box small { color: #4d9772; }
+@media print { .feedback-box { display: none; } }

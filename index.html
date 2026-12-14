@@ -2,12 +2,14 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <!-- Google Tag Manager / GA4 -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P6BHMRVX"></script>
+  <!-- Google Analytics 4 (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PHB17EQX5P"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    // 本站是單頁式網站，頁面瀏覽由 app.js 在切換頁面時手動送出，因此關閉預設的 page_view
+    gtag('config', 'G-PHB17EQX5P', { send_page_view: false });
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f6f7fb">
@@ -41,8 +43,8 @@
         <p>所有資料只存在你目前的瀏覽器，不需輸入任何 API Key，也不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 2.1
-        <span class="footer-version">v2.1.0</span>
+        <span class="status-dot"></span> Prototype 2.2
+        <span class="footer-version">v2.2.0</span>
       </div>
     </aside>
 
@@ -203,9 +205,10 @@
           </div>
         </article>
         <p class="print-help">提示：點擊「下載／列印 PDF」後，在列印視窗的目的地選擇「另存為 PDF」。</p>
+        <div class="feedback-box" id="feedbackBox"><span>這份報告對你有幫助嗎？</span><button class="btn btn-outline btn-small" data-fb="helpful">有幫助</button><button class="btn btn-outline btn-small" data-fb="neutral">普通</button><button class="btn btn-outline btn-small" data-fb="not_helpful">沒幫助</button><small id="fbThanks"></small></div>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.1 <b>·</b> 資料僅保存在目前瀏覽器</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.2 <b>·</b> 品牌與回答內容僅保存在你的瀏覽器；本站以 Google Analytics 統計使用情形，不含你輸入的內容</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
