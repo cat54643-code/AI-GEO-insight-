@@ -43,8 +43,8 @@
         <p>所有資料只存在你目前的瀏覽器，不需輸入任何 API Key，也不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 2.2
-        <span class="footer-version">v2.2.0</span>
+        <span class="status-dot"></span> Prototype 2.3
+        <span class="footer-version">v2.3.0</span>
       </div>
     </aside>
 
@@ -112,7 +112,7 @@
               <label class="field full"><span>品牌名稱 <i>＊</i></span><input id="brandName" name="brandName" placeholder="例如：好日子" required maxlength="60"></label>
               <label class="field"><span>品牌官網</span><input id="brandUrl" name="brandUrl" placeholder="https://example.com"></label>
               <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>金融與保險證券</option><option>其他</option></select></label>
-              <label class="field full"><span>主要產品／服務 <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、氣泡飲、機能飲料" required></label>
+              <label class="field full"><span>主要產品／服務 <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、線上英語課程、居家清潔服務" required></label>
               <label class="field full"><span>品牌別名（選填）</span><input id="aliases" name="aliases" placeholder="例如：英文名稱、常見簡稱，以逗號分隔"></label>
               <label class="field full"><span>主要競品 <i>＊</i><small>建議輸入 2–5 個品牌，以逗號分隔</small></span><input id="competitors" name="competitors" placeholder="例如：品牌 A、品牌 B" required></label>
             </div>
@@ -140,8 +140,9 @@
         <div class="panel paste-panel">
           <div class="panel-heading"><div><span class="panel-kicker">PASTE AI ANSWERS</span><h2>貼上 AI 回答</h2><p class="prompt-hint">先選「測試者」與「AI 平台」，再把每題回答貼到欄位。可新增測試者 A、B、C…（每位測試者用自己的帳號詢問），系統會以綜合平均分計算；沒貼的題目不會列入計算。</p></div></div>
           <div class="history-note" id="historyNote"><span>ⓘ</span><p>提醒：AI 會依使用者過往的對話歷程與個人偏好調整答案，單一帳號的結果可能偏向你自己熟悉的品牌。<b>建議邀請多位不同使用者或帳號（至少 3 位）共同測試</b>，系統會以綜合平均分呈現，結果會更接近一般消費者實際看到的內容。</p></div>
-          <div class="tab-label">測試者</div>
+          <div class="tab-label">測試者（可替每位測試者填寫族群描述，用來確認是否涵蓋多元族群）</div>
           <div class="platform-tabs" id="testerTabs"></div>
+          <label class="field tester-label"><span>測試者描述（選填）<small>例如：小資族女性 25 歲、學生、銀髮族。請勿填真實姓名</small></span><input id="testerLabel" maxlength="20" placeholder="用一句話描述這位測試者的族群" autocomplete="off"></label>
           <div class="tab-label">AI 平台</div>
           <div class="platform-tabs" id="platformTabs">
             <button class="platform-tab active" data-platform="ChatGPT">ChatGPT</button><button class="platform-tab" data-platform="Gemini">Gemini</button><button class="platform-tab" data-platform="Perplexity">Perplexity</button><button class="platform-tab" data-platform="其他">其他</button>
@@ -208,7 +209,7 @@
         <div class="feedback-box" id="feedbackBox"><span>這份報告對你有幫助嗎？</span><button class="btn btn-outline btn-small" data-fb="helpful">有幫助</button><button class="btn btn-outline btn-small" data-fb="neutral">普通</button><button class="btn btn-outline btn-small" data-fb="not_helpful">沒幫助</button><small id="fbThanks"></small></div>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.2 <b>·</b> 品牌與回答內容僅保存在你的瀏覽器；本站以 Google Analytics 統計使用情形，不含你輸入的內容</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.3 <b>·</b> 品牌與回答內容僅保存在你的瀏覽器；本站以 Google Analytics 統計使用情形，不含你輸入的內容</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

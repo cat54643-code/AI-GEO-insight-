@@ -225,3 +225,8 @@ a { color: inherit; }
 .feedback-box .btn.active { background: #eeebff; border-color: #b9b0f2; color: #6254c9; }
 .feedback-box small { color: #4d9772; }
 @media print { .feedback-box { display: none; } }
+
+/* GEO Insight 2.3 */
+.tester-label { margin: 12px 0 14px; }
+.tester-label span small { margin-left: 8px; color: #a2a4b2; font-weight: 400; }
+#testerTabs .platform-tab { max-width: 100%; }

@@ -1,4 +1,4 @@
-/* GEO Insight 2.2
+/* GEO Insight 2.3
    只保留「B 方案」：複製問題 → 到自己的 AI app 詢問 → 貼回答案 → 即時分析。
    不使用任何 API Key，也不會把資料傳到任何伺服器。
    重點：儀表板與報告每次顯示時，都「重新讀取目前儲存的回答並重新計算」，不再使用快取或寫死的示意數字。 */
@@ -18,6 +18,7 @@
     brand: null,                 // {name,url,industry,products,aliases[],competitors[]}
     answers: {},                 // { "A|ChatGPT|0": "回答文字", ... }
     testers: ['A'],              // 測試者代號
+    testerLabels: {},            // 測試者描述，例如 { A: '小資族女性 25 歲' }（只存在瀏覽器，不送 GA）
     tester: 'A',
     platform: 'ChatGPT',
     page: 'home'
@@ -91,7 +92,7 @@
       { tag: '品類推薦', branded: false, text: '台灣有哪些值得推薦的「' + prod + '」品牌？請列出前 5 名並簡單說明推薦理由。' },
       { tag: '品牌比較', branded: true, text: '「' + name + '」與「' + cmp + '」相比，各有什麼優缺點？一般消費者該如何選擇？' },
       { tag: '品牌認知', branded: true, text: '請介紹「' + name + '」這個品牌，包含主要產品、特色，以及它在台灣' + ind + '市場的定位。' },
-      { tag: '購買情境', branded: false, text: '我第一次要購買「' + prod + '」，預算有限，該怎麼挑選？有哪些品牌或產品可以考慮？' },
+      { tag: '體驗情境', branded: false, text: '我第一次體驗「' + prod + '」，該怎麼選擇？有哪些品牌或項目可以考慮？' },
       { tag: '口碑評價', branded: true, text: '「' + name + '」的消費者評價與網路口碑如何？常見的優點與抱怨有哪些？' },
       { tag: '資訊來源', branded: false, text: '我想了解台灣' + ind + '領域的「' + prod + '」，有哪些值得參考的品牌、評測或資訊網站？請附上來源網址。' }
     ].map(function (p, i) {
@@ -257,7 +258,15 @@
     if (t == null) return '';
     return t >= 75 ? '表現優良' : t >= 50 ? '尚有成長空間' : t >= 25 ? '能見度偏低' : '幾乎未被 AI 看見';
   }
-  function testerName(id) { return '測試者 ' + id; }
+  function testerName(id) {
+    var l = (state.testerLabels[id] || '').trim();
+    return '測試者 ' + id + (l ? '（' + l + '）' : '');
+  }
+  function testerShort(id) {
+    var l = (state.testerLabels[id] || '').trim();
+    if (l.length > 9) l = l.slice(0, 9) + '…';
+    return id + (l ? '｜' + l : '');
+  }
   function keyOf(t, pf, i) { return t + '|' + pf + '|' + i; }
 
   function analyzeAll() {
@@ -347,7 +356,25 @@
     return res;
   }
 
+  function audienceText(res) {
+    var ids = res.byTester.map(function (t) { return t.id; });
+    var seen = {}, n = 0, missing = 0;
+    ids.forEach(function (t) {
+      var l = norm((state.testerLabels[t] || '').replace(/\s+/g, ''));
+      if (!l) { missing++; return; }
+      if (!seen[l]) { seen[l] = 1; n++; }
+    });
+    if (ids.length < 2) return '';
+    if (missing === ids.length) return ' 尚未填寫測試者描述，無法判斷是否涵蓋不同族群。';
+    var t = ' 測試者涵蓋 ' + n + ' 種不同族群描述';
+    if (n < 2) t += '（目前都是同一類族群，結果可能偏向該族群的偏好）';
+    if (missing) t += '；另有 ' + missing + ' 位未填寫描述';
+    return t + '。';
+  }
   function consistencyText(res) {
+    return consistencyBase(res) + audienceText(res);
+  }
+  function consistencyBase(res) {
     if (res.byTester.length < 2) return '目前只有 1 位測試者，結果可能受個人對話歷程與偏好影響，建議再新增 2 位以上測試者。';
     var d = res.spread;
     if (d <= 15) return '各測試者分數差距 ' + d.toFixed(1) + ' 分，結果一致性高。';
@@ -361,7 +388,7 @@
     var brRate = pct(res.branded.m, res.branded.n);
 
     if (!res.visN) {
-      list.push(['缺少「未指名品牌」題的回答', '能見度數據來自 Q1（品類推薦）與 Q4（購買情境），請補貼這兩題的回答，才能計算提及率與推薦率。']);
+      list.push(['缺少「未指名品牌」題的回答', '能見度數據來自 Q1（品類推薦）與 Q4（體驗情境），請補貼這兩題的回答，才能計算提及率與推薦率。']);
     } else if (res.mentioned === 0) {
       list.push(['消費者不指名時，AI 完全沒有提到「' + b.name + '」', '先補強品牌基礎資訊：官網「關於我們」、產品頁、Google 商家檔案，並加入 Organization 結構化資料，讓 AI 能確認這個品牌「存在」。']);
     } else if (res.mentionRate < 50) {
@@ -461,7 +488,7 @@
     state.brand = b;
     safeSet(STORE_BRAND, b);
     if (old && changed && Object.keys(state.answers).length) {
-      state.answers = {}; state.testers = ['A']; state.tester = 'A'; saveAnswers();
+      state.answers = {}; state.testers = ['A']; state.tester = 'A'; state.testerLabels = {}; saveAnswers();
       toast('品牌或競品已變更，先前貼上的回答已清除');
     }
     track('start_check', { industry: b.industry, competitor_count: b.competitors.length });
@@ -469,7 +496,7 @@
   }
 
   /* ========== 畫面：貼上回答 ========== */
-  function saveAnswers() { safeSet(STORE_ANSWERS, { testers: state.testers, answers: state.answers }); }
+  function saveAnswers() { safeSet(STORE_ANSWERS, { testers: state.testers, answers: state.answers, labels: state.testerLabels }); }
 
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -502,11 +529,12 @@
   }
   function renderTabs() {
     $('testerTabs').innerHTML = state.testers.map(function (t) {
-      return '<button class="platform-tab' + (t === state.tester ? ' active' : '') + '" data-tester="' + t + '">' + esc(testerName(t)) + '</button>';
+      return '<button class="platform-tab' + (t === state.tester ? ' active' : '') + '" data-tester="' + t + '" title="' + esc(testerName(t)) + '">' + esc(testerShort(t)) + '</button>';
     }).join('') + (state.testers.length < MAX_TESTERS ? '<button class="platform-tab add-tab" data-add-tester="1">＋ 新增測試者</button>' : '');
     qsa('#platformTabs .platform-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-platform') === state.platform); });
     var rm = $('removeTester'); if (rm) rm.style.display = state.testers.length > 1 ? '' : 'none';
     var lbl = $('answerScope'); if (lbl) lbl.textContent = testerName(state.tester) + '｜' + state.platform;
+    var inp = $('testerLabel'); if (inp && document.activeElement !== inp) inp.value = state.testerLabels[state.tester] || '';
   }
   function renderFields() {
     var P = prompts();
@@ -565,6 +593,7 @@
     if (!window.confirm('確定刪除「' + testerName(state.tester) + '」與其所有回答？')) return;
     var id = state.tester;
     Object.keys(state.answers).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete state.answers[k]; });
+    delete state.testerLabels[id];
     state.testers = state.testers.filter(function (t) { return t !== id; });
     state.tester = state.testers[0];
     saveAnswers(); renderTabs(); renderFields();
@@ -800,6 +829,14 @@
     });
     $('brandForm').addEventListener('submit', onSubmitBrand);
     $('answerFields').addEventListener('input', onAnswerInput);
+    $('testerLabel').addEventListener('input', function (e) {
+      state.testerLabels[state.tester] = e.target.value.slice(0, 20);
+      var el = qsa('#testerTabs [data-tester]').filter(function (x) { return x.getAttribute('data-tester') === state.tester; })[0];
+      if (el) { el.textContent = testerShort(state.tester); el.title = testerName(state.tester); }
+      setText('answerScope', testerName(state.tester) + '｜' + state.platform);
+      updatePasteStatus();
+      clearTimeout(saveTimer); saveTimer = setTimeout(saveAnswers, 300);
+    });
     $('copyAllPrompts').addEventListener('click', function () {
       track('prompt_copy_all');
       var all = prompts().map(function (p, i) { return 'Q' + (i + 1) + '. ' + p.text; }).join('\n\n---\n\n');
@@ -830,11 +867,11 @@
   function loadAnswers() {
     var v3 = safeGet(STORE_ANSWERS);
     if (v3 && v3.answers && Array.isArray(v3.testers) && v3.testers.length) {
-      state.answers = v3.answers; state.testers = v3.testers.slice(0, MAX_TESTERS);
+      state.answers = v3.answers; state.testers = v3.testers.slice(0, MAX_TESTERS); state.testerLabels = v3.labels || {};
     } else {
       var old = safeGet(STORE_ANSWERS_OLD) || {};   // 舊版資料自動歸入測試者 A
       Object.keys(old).forEach(function (k) { state.answers['A|' + k] = old[k]; });
-      state.testers = ['A'];
+      state.testers = ['A']; state.testerLabels = {};
     }
     state.tester = state.testers[0];
   }
