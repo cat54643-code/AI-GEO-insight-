@@ -1,4 +1,4 @@
-/* GEO Insight 2.3
+/* GEO Insight 2.4
    只保留「B 方案」：複製問題 → 到自己的 AI app 詢問 → 貼回答案 → 即時分析。
    不使用任何 API Key，也不會把資料傳到任何伺服器。
    重點：儀表板與報告每次顯示時，都「重新讀取目前儲存的回答並重新計算」，不再使用快取或寫死的示意數字。 */
@@ -73,13 +73,17 @@
   /* 每題的計分設定：kind = vis 能見度／rep 口碑認知／src 來源可引用性；w = 權重（合計 100）
      想調整權重，只要改這裡的 w（六題加總請維持 100）。 */
   var QCONF = [
-    { w: 30, kind: 'vis', affects: ['品牌提及率', '品牌推薦率', 'Share of Voice', '競品提及率'] },
-    { w: 10, kind: 'rep', affects: ['品牌情緒', '競品比較中的推薦'] },
-    { w: 8,  kind: 'rep', affects: ['品牌認知度', '品牌情緒'] },
-    { w: 30, kind: 'vis', affects: ['品牌提及率', '品牌推薦率', 'Share of Voice', '競品提及率'] },
-    { w: 7,  kind: 'rep', affects: ['品牌情緒', '品牌推薦'] },
-    { w: 15, kind: 'src', affects: ['官網引用率', '來源類型'] }
+    { w: 30, kind: 'vis', affects: ['品牌提及率', '品牌推薦率', 'Share of Voice', '競品提及率'] },   // Q1 品類推薦（未指名）
+    { w: 30, kind: 'vis', affects: ['品牌提及率', '品牌推薦率', 'Share of Voice', '競品提及率'] },   // Q2 體驗情境（未指名）
+    { w: 15, kind: 'src', affects: ['官網引用率', '來源類型'] },                                     // Q3 資訊來源（未指名）
+    { w: 10, kind: 'rep', affects: ['品牌情緒', '競品比較中的推薦'] },                                // Q4 品牌比較（指名）
+    { w: 8,  kind: 'rep', affects: ['品牌認知度', '品牌情緒'] },                                      // Q5 品牌認知（指名）
+    { w: 7,  kind: 'rep', affects: ['品牌情緒', '品牌推薦'] }                                         // Q6 口碑評價（指名）
   ];
+  // 依題型自動產生題號文字，避免改順序時文案寫錯
+  function qList(kind) { var a = []; QCONF.forEach(function (q, i) { if (q.kind === kind) a.push('Q' + (i + 1)); }); return a; }
+  var QVERSION = 2; // 題目順序版本：1 = 舊順序（指名題夾在中間），2 = 未指名題在前
+  var OLD2NEW = { 0: 0, 1: 3, 2: 4, 3: 1, 4: 5, 5: 2 };   // 舊題號 → 新題號
   var KIND_LABEL = { vis: '能見度', rep: '口碑認知', src: '來源可引用性' };
   var HISTORY_NOTE = '提醒：AI 會依使用者過往的對話歷程與個人偏好調整答案，單一帳號的結果可能偏向你自己熟悉的品牌。建議邀請多位不同使用者或帳號（至少 3 位）共同測試，系統會以綜合平均分呈現，結果會更接近一般消費者實際看到的內容。';
 
@@ -90,11 +94,11 @@
     var cmp = c2 ? (c1 + '、' + c2) : c1;
     return [
       { tag: '品類推薦', branded: false, text: '台灣有哪些值得推薦的「' + prod + '」品牌？請列出前 5 名並簡單說明推薦理由。' },
+      { tag: '體驗情境', branded: false, text: '我第一次體驗「' + prod + '」，該怎麼選擇？有哪些品牌或項目可以考慮？' },
+      { tag: '資訊來源', branded: false, text: '我想了解台灣' + ind + '領域的「' + prod + '」，有哪些值得參考的品牌、評測或資訊網站？請附上來源網址。' },
       { tag: '品牌比較', branded: true, text: '「' + name + '」與「' + cmp + '」相比，各有什麼優缺點？一般消費者該如何選擇？' },
       { tag: '品牌認知', branded: true, text: '請介紹「' + name + '」這個品牌，包含主要產品、特色，以及它在台灣' + ind + '市場的定位。' },
-      { tag: '體驗情境', branded: false, text: '我第一次體驗「' + prod + '」，該怎麼選擇？有哪些品牌或項目可以考慮？' },
-      { tag: '口碑評價', branded: true, text: '「' + name + '」的消費者評價與網路口碑如何？常見的優點與抱怨有哪些？' },
-      { tag: '資訊來源', branded: false, text: '我想了解台灣' + ind + '領域的「' + prod + '」，有哪些值得參考的品牌、評測或資訊網站？請附上來源網址。' }
+      { tag: '口碑評價', branded: true, text: '「' + name + '」的消費者評價與網路口碑如何？常見的優點與抱怨有哪些？' }
     ].map(function (p, i) {
       return { tag: p.tag, branded: p.branded, text: p.text + SUFFIX, w: QCONF[i].w, kind: QCONF[i].kind, affects: QCONF[i].affects };
     });
@@ -105,8 +109,14 @@
   var RE_RECO_STRONG = /推薦|首選|優先考慮|優先選|建議(?:選|購買|考慮|入手|優先)|值得(?:一試|購買|考慮|入手|推薦|投資)|必買|榜首|第一名|最佳|top pick|best choice|recommend/;
   var RE_RECO_NEG = /不推薦|不建議|不太推薦|不值得|避免|踩雷|不要買|不適合/;
   var RE_RANK_LINE = /^\s*(?:[1-3][.、)）]|[一二三][、.）)]|第[一二三123]名|#?[1-3]\s)/;
-  var POS_WORDS = ['優質', '優點', '好評', '口碑佳', '口碑良好', '口碑不錯', '穩定', '受歡迎', '信賴', '領先', '優秀', '推薦', '滿意', '實用', 'cp值高', '划算', '人氣', '知名', '專業', '好用', '細緻', '創新', '值得', '深受', '肯定', '評價高', '高品質'];
-  var NEG_WORDS = ['缺點', '負評', '爭議', '不佳', '不足', '昂貴', '偏貴', '太貴', '品質問題', '客訴', '投訴', '抱怨', '缺貨', '較少', '有限', '劣勢', '不推薦', '不建議', '失望', '地雷', '踩雷', '較差', '不夠'];
+  // 正面詞（出現在品牌相關句子中，算一則正面說法）
+  var POS_WORDS = ['優質', '優點', '優勢', '好評', '口碑佳', '口碑良好', '口碑不錯', '穩定', '受歡迎', '信賴', '領先', '優秀', '推薦', '滿意', '實用', 'cp值高', '划算', '人氣', '知名', '專業', '好用', '細緻', '創新', '值得', '深受', '肯定', '評價高', '高品質', '用心', '貼心', '親切', '友善', '使用方便', '購買方便', '便利性高', '成效', '有效', '清楚易懂', '喜愛', '受好評'];
+  // 負面詞（出現在品牌相關句子中，算一則負面說法）
+  var NEG_WORDS = ['缺點', '負評', '爭議', '不佳', '不足', '昂貴', '偏貴', '太貴', '較貴', '價格偏高', '價格較高', '價位偏高', '價格高', '品質問題', '客訴', '投訴', '抱怨', '缺貨', '劣勢', '不推薦', '不建議', '失望', '地雷', '踩雷', '較差', '不夠', '不穩定', '延遲', '延誤', '糾紛', '退費', '不便', '等待過久', '等太久', '過時', '較弱', '不明確', '不透明', '效果有限', '選擇有限', '資訊有限', '評價較少', '資訊較少', '知名度較低', '知名度不高', '能見度低', '不滿', '詬病', '疑慮', '缺乏', '偏低', '服務不佳', '態度不佳'];
+  var RE_HEAD_POS = /優點|優勢|好評|正面|亮點|強項/;
+  var RE_HEAD_NEG = /缺點|劣勢|抱怨|負評|負面|不足|缺失|爭議|待改進|缺陷|痛點/;
+  var RE_NEGATION = /沒有|無明顯|未見|尚無|並無|不存在|幾乎沒有|沒什麼|少有|鮮少/;
+  var RE_ECHO = /有哪些|是什麼|如何|嗎$/;
 
   function isAsciiShort(t) { return /^[\x00-\x7f]+$/.test(t) && t.length <= 3; }
   function indicesOf(text, term) {
@@ -144,14 +154,43 @@
       return strong || ranked;
     });
   }
-  function sentimentOf(text, occ) {
-    var score = 0;
-    occ.forEach(function (o) {
-      var win = text.slice(Math.max(0, o.i - 40), o.i + o.len + 60).replace(/優缺點|優劣勢|優勢與劣勢/g, '');
-      POS_WORDS.forEach(function (w) { if (win.indexOf(w) !== -1) score += 1; });
-      NEG_WORDS.forEach(function (w) { if (win.indexOf(w) !== -1) score -= 1; });
+  function cleanSeg(x) {
+    return x.replace(/[*#>`]+/g, '').replace(/^[\s\-–—•·●▪■□○]+/, '').replace(/^\(?[0-9一二三四五六七八九十]+[.、)）]\s*/, '').trim();
+  }
+  /* 句子層級的情緒判斷：
+     1. 依換行與句號切成句子，逐句看有沒有正面詞／負面詞；
+     2. 「優點：」「缺點：」「抱怨：」這類標題，會讓底下的條列整段算正面／負面；
+     3. 只算「品牌本身」的句子：提到競品名稱（且沒提到品牌）的句子，以及該競品標題底下的條列，都略過；
+     4. 「沒有明顯缺點」之類否定句不算負面；照抄題目的句子（如「常見的優點與抱怨有哪些」）不算。
+     整則回答的結果：只有正面 → 正面；只有負面 → 負面；兩種都有 → 正負並陳；都沒有 → 中立。 */
+  function sentimentOf(text, brandTerms, compNames) {
+    var segs = text.split(/[\n。！？!?；;]+/).map(cleanSeg).filter(Boolean);
+    var bt = brandTerms.map(norm).filter(Boolean), sec = null, subject = null, P = 0, N = 0, negSnips = [];
+    segs.forEach(function (seg) {
+      if (RE_ECHO.test(seg) && /優點|抱怨|缺點|評價/.test(seg) && seg.length > 10) return;
+      var hasBrand = bt.some(function (t) { return seg.indexOf(t) !== -1; });
+      var hasComp = compNames.some(function (c) { return c && seg.indexOf(c) !== -1; });
+      if (hasBrand) subject = 'brand'; else if (hasComp) subject = 'comp';
+      var bare = seg.replace(/[：:]\s*$/, '');
+      if (/[：:]\s*$/.test(seg) && bare.length <= 14) {          // 標題行
+        sec = RE_HEAD_NEG.test(bare) ? 'neg' : RE_HEAD_POS.test(bare) ? 'pos' : null;
+        return;
+      }
+      if (!hasBrand && !hasComp && seg.length > 24) sec = null;   // 一般長句：標題的影響到此為止
+      if (hasBrand || hasComp) sec = null;                        // 句中點名品牌／競品：改依句子本身判斷
+      if (subject === 'comp') return;
+      var t = seg.replace(/優缺點|優劣勢|優勢與劣勢|優點與缺點|優點與抱怨/g, '');
+      var neg = RE_NEGATION.test(t);
+      var pHit = POS_WORDS.some(function (w) { return t.indexOf(w) !== -1; });
+      var nHit = !neg && NEG_WORDS.some(function (w) { return t.indexOf(w) !== -1; });
+      if (sec && !neg && seg.length <= 24) {          // 標題底下的短條列：以標題的正負向為準
+        if (sec === 'neg') { nHit = true; pHit = false; } else { pHit = true; nHit = false; }
+      }
+      if (pHit) P++;
+      if (nHit) { N++; if (negSnips.length < 3) negSnips.push((seg.length > 36 ? seg.slice(0, 36) + '…' : seg).replace(/,/g, '，')); }
     });
-    return score > 0 ? 'pos' : score < 0 ? 'neg' : 'neu';
+    var label = (!P && !N) ? 'neu' : !N ? 'pos' : !P ? 'neg' : 'mix';
+    return { label: label, p: P, n: N, negSnips: negSnips };
   }
 
   var TLD = '(?:com|tw|net|org|io|co|info|tv|me|app|shop|store|news|cc|asia|edu|gov|jp|cn|hk|ai|dev|blog|tech|online|site|xyz|biz)';
@@ -217,7 +256,8 @@
       return RE_REFUSAL.test(text.slice(Math.max(0, o.i - 40), o.i + o.len + 40));
     });
     r.recommended = r.mentioned && !r.refusal && isRecommended(text, occ);
-    r.sentiment = (r.mentioned && !r.refusal) ? sentimentOf(text, occ) : null;
+    var sd = (r.mentioned && !r.refusal) ? sentimentOf(text, ctx.brandTerms, brand.competitors.map(norm)) : null;
+    r.sentiment = sd ? sd.label : null; r.sentP = sd ? sd.p : 0; r.sentN = sd ? sd.n : 0; r.negSnips = sd ? sd.negSnips : [];
     r.comp = {};
     brand.competitors.forEach(function (c) {
       var o = occurrences(text, [c]);
@@ -235,7 +275,7 @@
     if (kind === 'vis') return !a.mentioned ? 0 : (a.recommended ? 100 : 60);
     if (kind === 'rep') {
       if (!a.mentioned || a.refusal) return 0;
-      return 40 + (a.sentiment === 'pos' ? 40 : a.sentiment === 'neu' ? 20 : 0) + (a.recommended ? 20 : 0);
+      return 40 + (a.sentiment === 'pos' ? 40 : (a.sentiment === 'neu' || a.sentiment === 'mix') ? 20 : 0) + (a.recommended ? 20 : 0);
     }
     if (ctx.officialHost) return (a.officialCited ? 70 : 0) + (a.mentioned ? 30 : 0);
     return a.mentioned ? 100 : 0;
@@ -292,7 +332,7 @@
     if (!valid.length) return res;
     res.n = valid.length;
 
-    // ---- 能見度指標：只用「未指名品牌」的探索題（kind = vis：Q1、Q4）
+    // ---- 能見度指標：只用「未指名品牌」的探索題（kind = vis）
     var vis = valid.filter(function (r) { return r.kind === 'vis'; });
     res.visN = vis.length;
     res.mentioned = vis.filter(function (r) { return r.mentioned; }).length;
@@ -312,12 +352,15 @@
       return { name: c, mentioned: m, rate: pct(m, res.visN), recRate: pct(rec, res.visN) };
     });
 
-    // ---- 口碑情緒：只用「指名品牌」題（kind = rep：Q2、Q3、Q5）
+    // ---- 口碑情緒：只用「指名品牌」題（kind = rep）
     var rep = valid.filter(function (r) { return r.kind === 'rep'; });
     var ment = rep.filter(function (r) { return r.mentioned && !r.refusal; });
     res.repN = rep.length;
-    res.sent = { pos: 0, neu: 0, neg: 0, n: ment.length };
+    res.sent = { pos: 0, neu: 0, mix: 0, neg: 0, n: ment.length };
     ment.forEach(function (r) { res.sent[r.sentiment]++; });
+    res.sent.negAny = res.sent.mix + res.sent.neg;     // 提到任何抱怨或缺點的回答數
+    res.negSnips = [];
+    ment.forEach(function (r) { r.negSnips.forEach(function (x) { if (res.negSnips.length < 3 && res.negSnips.indexOf(x) === -1) res.negSnips.push(x); }); });
     res.unknownCount = rep.filter(function (r) { return !r.mentioned || r.refusal; }).length;
 
     // ---- 來源：所有題目的來源都統計
@@ -388,7 +431,7 @@
     var brRate = pct(res.branded.m, res.branded.n);
 
     if (!res.visN) {
-      list.push(['缺少「未指名品牌」題的回答', '能見度數據來自 Q1（品類推薦）與 Q4（體驗情境），請補貼這兩題的回答，才能計算提及率與推薦率。']);
+      list.push(['缺少「未指名品牌」題的回答', '能見度數據來自 ' + qList('vis').join('、') + '（品類推薦、體驗情境），請補貼這兩題的回答，才能計算提及率與推薦率。']);
     } else if (res.mentioned === 0) {
       list.push(['消費者不指名時，AI 完全沒有提到「' + b.name + '」', '先補強品牌基礎資訊：官網「關於我們」、產品頁、Google 商家檔案，並加入 Organization 結構化資料，讓 AI 能確認這個品牌「存在」。']);
     } else if (res.mentionRate < 50) {
@@ -417,8 +460,8 @@
     } else {
       list.push(['尚未填寫品牌官網', '填寫官網網址後，系統才能計算「官網引用率」。']);
     }
-    if (res.sent.n && res.sent.neg > 0) {
-      list.push(['部分回答對品牌描述偏負面（' + res.sent.neg + ' 則）', '檢視原始回答找出被提到的缺點，在官網與第三方內容中提供事實說明或改善後的資訊。']);
+    if (res.sent.n && res.sent.negAny > 0) {
+      list.push(['有 ' + res.sent.negAny + ' 則回答提到品牌的抱怨或缺點', '檢視原始回答找出被提到的缺點，在官網與第三方內容中提供事實說明或改善後的資訊。']);
     }
     var zeroPf = res.byPlatform.filter(function (p) { return p.visN > 0 && p.mention === 0; });
     if (zeroPf.length && zeroPf.length < res.byPlatform.length) {
@@ -496,7 +539,7 @@
   }
 
   /* ========== 畫面：貼上回答 ========== */
-  function saveAnswers() { safeSet(STORE_ANSWERS, { testers: state.testers, answers: state.answers, labels: state.testerLabels }); }
+  function saveAnswers() { safeSet(STORE_ANSWERS, { testers: state.testers, answers: state.answers, labels: state.testerLabels, qv: QVERSION }); }
 
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -643,7 +686,7 @@
       setHTML('competitorChart', '');
       setText('chartFootnote', '');
       $('donut').style.background = '#ececf2';
-      setText('sentimentTotal', '—'); setText('sentimentCaption', '情緒分類'); setText('positivePct', '—'); setText('neutralPct', '—'); setText('negativePct', '—');
+      setText('sentimentTotal', '—'); setText('sentimentCaption', '情緒分類'); setText('positivePct', '—'); setText('neutralPct', '—'); setText('negativePct', '—'); setText('mixedPct', '—'); setText('sentimentNote', '');
       setHTML('sourceList', '<p class="muted-note">貼上回答後，這裡會列出 AI 引用的來源類型。</p>');
       setText('sourceNote', '');
       setHTML('insightList', '<p class="muted-note">貼上回答後，這裡會依結果產生改善方向。</p>');
@@ -671,8 +714,8 @@
     }).join(''));
     setText('consistencyNote', consistencyText(res));
 
-    // 能見度指標（Q1、Q4）
-    var noVis = '需要 Q1 或 Q4 的回答';
+    // 能見度指標
+    var noVis = '需要 ' + qList('vis').join(' 或 ') + ' 的回答';
     setText('mentionMetric', fmt(res.mentionRate)); setBar('mentionBar', res.mentionRate);
     setHTML('mentionSub', res.visN ? '<b>' + res.mentioned + ' / ' + res.visN + '</b> 則品類問題回答提及' : noVis);
     setText('recommendMetric', fmt(res.recommendRate)); setBar('recommendBar', res.recommendRate);
@@ -687,30 +730,32 @@
       setHTML('citationSub', '<b>' + res.officialCited + ' / ' + res.withSources + '</b> 則有來源的回答引用官網');
     }
 
-    // 競品長條圖（Q1、Q4）
+    // 競品長條圖
     if (res.visN) {
       var bars = [{ name: b.name, rate: res.mentionRate, me: true }].concat(res.compStats.map(function (c) { return { name: c.name, rate: c.rate, me: false }; }));
       bars.sort(function (x, y) { return y.rate - x.rate; });
       setHTML('competitorChart', bars.map(function (x) {
         return '<div class="bar-row"><span title="' + esc(x.name) + '">' + esc(x.name) + '</span><div class="bar-track"><i class="' + (x.me ? '' : 'bar-muted') + '" style="width:' + (x.rate || 0).toFixed(1) + '%"></i></div><b>' + fmt(x.rate) + '</b></div>';
       }).join(''));
-      setText('chartFootnote', '各品牌在 ' + res.visN + ' 則「未指名品牌」問題回答（Q1、Q4）中被提及的比例。');
+      setText('chartFootnote', '各品牌在 ' + res.visN + ' 則「未指名品牌」問題回答（' + qList('vis').join('、') + '）中被提及的比例。');
     } else {
-      setHTML('competitorChart', '<p class="muted-note">請貼上 Q1 或 Q4 的回答，才能比較各品牌在品類問題中的提及率。</p>');
+      setHTML('competitorChart', '<p class="muted-note">請貼上 ' + qList('vis').join(' 或 ') + ' 的回答，才能比較各品牌在品類問題中的提及率。</p>');
       setText('chartFootnote', '');
     }
 
-    // 情緒（Q2、Q3、Q5）
+    // 情緒
     var s = res.sent;
     if (s.n) {
-      var pp = s.pos / s.n * 100, nn = s.neu / s.n * 100, ng = s.neg / s.n * 100;
-      $('donut').style.background = 'conic-gradient(#69bd96 0 ' + pp + '%,#b9b4e9 ' + pp + '% ' + (pp + nn) + '%,#e7a18d ' + (pp + nn) + '% 100%)';
+      var pp = s.pos / s.n * 100, nn = s.neu / s.n * 100, mm = s.mix / s.n * 100, ng = s.neg / s.n * 100;
+      $('donut').style.background = 'conic-gradient(#69bd96 0 ' + pp + '%,#b9b4e9 ' + pp + '% ' + (pp + nn) + '%,#f0cf8a ' + (pp + nn) + '% ' + (pp + nn + mm) + '%,#e7a18d ' + (pp + nn + mm) + '% 100%)';
+      setText('mixedPct', mm.toFixed(0) + '%');
+      setText('sentimentNote', s.negAny ? '有 ' + s.negAny + ' 則回答提到抱怨或缺點' + (res.negSnips.length ? '，例如：「' + res.negSnips.join('」「') + '」' : '') + '。' : '指名題的回答中未偵測到抱怨或缺點。');
       setText('sentimentTotal', s.n + ' 則'); setText('sentimentCaption', '指名題中的描述');
       setText('positivePct', pp.toFixed(0) + '%'); setText('neutralPct', nn.toFixed(0) + '%'); setText('negativePct', ng.toFixed(0) + '%');
     } else {
       $('donut').style.background = '#ececf2';
-      setText('sentimentTotal', '—'); setText('sentimentCaption', res.repN ? 'AI 未能描述品牌' : '需要 Q2/Q3/Q5');
-      setText('positivePct', '—'); setText('neutralPct', '—'); setText('negativePct', '—');
+      setText('sentimentTotal', '—'); setText('sentimentCaption', res.repN ? 'AI 未能描述品牌' : '需要 ' + qList('rep').join('/'));
+      setText('positivePct', '—'); setText('neutralPct', '—'); setText('negativePct', '—'); setText('mixedPct', '—'); setText('sentimentNote', '');
     }
 
     // 來源
@@ -755,7 +800,7 @@
     setText('reportScore', S.total == null ? '—' : S.total.toFixed(1));
     setText('reportScoreLabel', scoreLabel(S.total));
     setText('reportScoreText', '綜合平均分的算法：同一題先對所有測試者與平台取平均得分，再依下表權重加總（已涵蓋 ' + S.answeredW + '% 的權重）。' +
-      '能見度題（Q1、Q4）依「是否被提及、是否被推薦」計分；口碑認知題（Q2、Q3、Q5）依「AI 是否認識品牌、情緒、是否被推薦」計分；來源題（Q6）依「官網是否被引用、品牌是否被提及」計分。');
+      '能見度題（' + qList('vis').join('、') + '）依「是否被提及、是否被推薦」計分；口碑認知題（' + qList('rep').join('、') + '）依「AI 是否認識品牌、情緒、是否被推薦」計分；來源題（' + qList('src').join('、') + '）依「官網是否被引用、品牌是否被提及」計分。');
     setHTML('reportQuestionTable', tableRows(['問題（影響數值）', '權重', '平均得分'], S.perQ.map(function (q) {
       var p = prompts()[q.idx];
       return ['Q' + (q.idx + 1) + ' ' + p.tag + '：' + p.affects.join('、'), q.w + '%', q.avg == null ? '未作答' : q.avg.toFixed(1)];
@@ -773,7 +818,7 @@
     setText('reportSov', fmt(res.sov)); setText('reportCitation', fmt(res.citationRate));
     setText('reportSummary', res.visN
       ? '在 ' + res.visN + ' 則「未指名品牌」的品類問題回答中，「' + bn + '」被提及 ' + res.mentioned + ' 次（' + fmt(res.mentionRate) + '），被明確推薦 ' + res.recommended + ' 次（' + fmt(res.recommendRate) + '）；品牌與競品合計的提及次數中，品牌占 ' + fmt(res.sov) + '。'
-      : '目前缺少 Q1、Q4 的回答，無法計算提及率、推薦率與 Share of Voice。')
+      : '目前缺少 ' + qList('vis').join('、') + ' 的回答，無法計算提及率、推薦率與 Share of Voice。')
     ;
 
     // 04 競品
@@ -785,7 +830,7 @@
         : '在品類問題中，競品「' + topC.name + '」的提及率比「' + bn + '」高 ' + Math.abs(diff).toFixed(1) + ' 個百分點，是目前主要的能見度差距來源。');
       setHTML('reportCompTable', tableRows(['品牌', '提及率', '推薦率'],
         [[bn + '（本品牌）', fmt(res.mentionRate), fmt(res.recommendRate)]].concat(res.compStats.map(function (c) { return [c.name, fmt(c.rate), fmt(c.recRate)]; }))));
-    } else { setText('reportCompText', '需要 Q1 或 Q4 的回答才能比較競品。'); setHTML('reportCompTable', ''); }
+    } else { setText('reportCompText', '需要 ' + qList('vis').join(' 或 ') + ' 的回答才能比較競品。'); setHTML('reportCompTable', ''); }
 
     // 05 來源與情緒
     var s = res.sent;
@@ -795,8 +840,8 @@
     var srcTxt = res.withSources
       ? res.withSources + ' 則回答附有來源，類型分布：' + typeNames.join('、') + '。' + (res.citationRate == null ? '' : '其中引用品牌官網的回答占 ' + fmt(res.citationRate) + '。')
       : '回答中沒有偵測到可辨識的網址或來源名稱。';
-    srcTxt += s.n ? ' 指名詢問（Q2、Q3、Q5）中，AI 能描述品牌的 ' + s.n + ' 則回答裡，正面 ' + s.pos + ' 則、中立 ' + s.neu + ' 則、負面 ' + s.neg + ' 則。'
-      : (res.repN ? ' 指名詢問的回答中，AI 未能描述品牌。' : ' 尚無指名詢問（Q2、Q3、Q5）的回答，無法判斷情緒。');
+    srcTxt += s.n ? ' 指名詢問（' + qList('rep').join('、') + '）中，AI 能描述品牌的 ' + s.n + ' 則回答裡，正面 ' + s.pos + ' 則、中立 ' + s.neu + ' 則、正負並陳 ' + s.mix + ' 則、負面 ' + s.neg + ' 則；其中 ' + s.negAny + ' 則提到抱怨或缺點' + (res.negSnips.length ? '（例如：「' + res.negSnips.join('」「') + '」）' : '') + '。'
+      : (res.repN ? ' 指名詢問的回答中，AI 未能描述品牌。' : ' 尚無指名詢問（' + qList('rep').join('、') + '）的回答，無法判斷情緒。');
     if (res.unknownCount) srcTxt += ' 另有 ' + res.unknownCount + ' 則指名詢問的回答顯示 AI 不認識或資訊不足。';
     setText('reportSourceText', srcTxt);
 
@@ -864,13 +909,21 @@
     window.addEventListener('pagehide', flushSave);
   }
 
+  // 舊順序的回答搬到新題號（避免改順序後答案對錯題）
+  function remapKey(key) {
+    var p = key.split('|'), i = +p[p.length - 1];
+    if (OLD2NEW.hasOwnProperty(i)) p[p.length - 1] = String(OLD2NEW[i]);
+    return p.join('|');
+  }
   function loadAnswers() {
     var v3 = safeGet(STORE_ANSWERS);
     if (v3 && v3.answers && Array.isArray(v3.testers) && v3.testers.length) {
-      state.answers = v3.answers; state.testers = v3.testers.slice(0, MAX_TESTERS); state.testerLabels = v3.labels || {};
+      state.testers = v3.testers.slice(0, MAX_TESTERS); state.testerLabels = v3.labels || {};
+      if (v3.qv === QVERSION) { state.answers = v3.answers; }
+      else { state.answers = {}; Object.keys(v3.answers).forEach(function (k) { state.answers[remapKey(k)] = v3.answers[k]; }); }
     } else {
-      var old = safeGet(STORE_ANSWERS_OLD) || {};   // 舊版資料自動歸入測試者 A
-      Object.keys(old).forEach(function (k) { state.answers['A|' + k] = old[k]; });
+      var old = safeGet(STORE_ANSWERS_OLD) || {};   // 最舊版資料：歸入測試者 A，並轉成新題號
+      Object.keys(old).forEach(function (k) { state.answers[remapKey('A|' + k)] = old[k]; });
       state.testers = ['A']; state.testerLabels = {};
     }
     state.tester = state.testers[0];

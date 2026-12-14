@@ -230,3 +230,7 @@ a { color: inherit; }
 .tester-label { margin: 12px 0 14px; }
 .tester-label span small { margin-left: 8px; color: #a2a4b2; font-weight: 400; }
 #testerTabs .platform-tab { max-width: 100%; }
+
+/* GEO Insight 2.4 */
+.legend-mixed { background: #f0cf8a; }
+#sentimentNote { text-align: center; }
