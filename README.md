@@ -1,4 +1,4 @@
-# GEO Insight — Prototype 2.5
+# GEO Insight — Prototype 2.7
 
 免費 AI 品牌能見度健檢工具。**只保留手動貼上回答的 B 方案**，不需任何 API Key。
 
@@ -16,10 +16,20 @@
 - 每題一個欄位（依平台分頁），分析可精準對應到題目與平台。
 - 新增平台別與題目別比較、動態改善建議；品牌／競品變更時自動清除舊回答。
 
+## v2.7 變更：名人／意見領袖模式
+- 產業類別新增「名人／意見領袖」（YouTuber、實況主、藝人、Cosplayer、講師等）。選取後，表單欄位文字與六題措辭自動改成適合人物的版本（領域推薦、入門情境、人物比較、人物認知、口碑評價）；計分規則與權重不變，**產業類別本身不影響分數**。
+- 選「其他」時，新增必填的「領域名稱」欄，題目會帶入該領域，不再出現「其他領域」。
+- 官方來源判定改進：官網欄位填 YouTube、Instagram、Twitch 等共用平台網址時，必須連頻道路徑（例如 `/@頻道名`）也相符才算官方，避免任何 YouTube 連結都被算成引用了你。
+- 拒答偵測新增「無法協助、無法討論、不予評論」等用語；拒答記為「AI 不認識或資訊不足」。
+- 儀表板與報告的指標名稱仍沿用「品牌」，名人模式下即指該名人或頻道。
+
+## v2.6 變更：LINE 預覽排查
+- 分享標籤移到 `<head>` 最前面（GA 腳本之前），縮圖改名 `og-image-v2.jpg` 並移除網址參數，避免快取與爬蟲解析問題。LINE 會長時間快取同一網址的預覽：舊網址若曾在標籤上線前分享過，需改用「帶參數的新網址」測試，例如 `https://cat54643-code.github.io/AI-GEO-insight-/?utm_source=line`。
+
 ## v2.5 變更：分享預覽縮圖
-- `index.html` 加入 Open Graph／Twitter Card 標籤，貼連結時會顯示 `og-image.jpg`（1200×630）、標題與說明。
-- 網址已設為 `https://cat54643-code.github.io/AI-GEO-insight-/`（canonical、og:url、og:image、twitter:image 共 4 行）；`og-image.jpg` 必須和 `index.html` 放在同一層。若更換網址，這 4 行要一起改。
-- 預覽有快取：換圖後把 `og-image.jpg?v=1` 的版本號加 1；Facebook 可用「分享偵錯工具」重新抓取。
+- `index.html` 加入 Open Graph／Twitter Card 標籤，貼連結時會顯示 `og-image-v2.jpg`（1200×630）、標題與說明。
+- 網址已設為 `https://cat54643-code.github.io/AI-GEO-insight-/`（canonical、og:url、og:image、twitter:image 共 4 行）；`og-image-v2.jpg` 必須和 `index.html` 放在同一層。若更換網址，這 4 行要一起改。
+- 預覽有快取：換圖後把 `og-image-v2.jpg?v=1` 的版本號加 1；Facebook 可用「分享偵錯工具」重新抓取。
 
 ## v2.4 變更
 - 題目順序調整：Q1～Q3 為「未指名品牌」題（品類推薦、體驗情境、資訊來源），Q4～Q6 才是指名品牌題（品牌比較、品牌認知、口碑評價）。權重隨題型保留：能見度題各 30%、來源題 15%、口碑認知題 10%／8%／7%。

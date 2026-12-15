@@ -2,6 +2,23 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
+  <!-- 分享預覽（Facebook／LINE／Threads／Slack 等） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GEO Insight">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="GEO Insight｜免費 AI 品牌健檢">
+  <meta property="og:description" content="輸入品牌與競品，複製問題到 ChatGPT、Gemini 詢問後貼回答案，立即產生 AI 能見度、推薦率與改善建議報告。免費、不需 API Key。">
+  <meta property="og:url" content="https://cat54643-code.github.io/AI-GEO-insight-/">
+  <meta property="og:image" content="https://cat54643-code.github.io/AI-GEO-insight-/og-image-v2.jpg">
+  <meta property="og:image:secure_url" content="https://cat54643-code.github.io/AI-GEO-insight-/og-image-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GEO Insight 免費 AI 品牌能見度健檢：品牌提及、推薦、官網引用報告示意">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GEO Insight｜免費 AI 品牌健檢">
+  <meta name="twitter:description" content="輸入品牌與競品，複製問題到 ChatGPT、Gemini 詢問後貼回答案，立即產生 AI 能見度、推薦率與改善建議報告。免費、不需 API Key。">
+  <meta name="twitter:image" content="https://cat54643-code.github.io/AI-GEO-insight-/og-image-v2.jpg">
   <!-- Google Analytics 4 (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PHB17EQX5P"></script>
   <script>
@@ -15,22 +32,6 @@
   <meta name="theme-color" content="#f6f7fb">
   <meta name="description" content="輸入品牌與競品，複製問題到 ChatGPT、Gemini 詢問後貼回答案，立即產生 AI 能見度、推薦率與改善建議報告。免費、不需 API Key。">
   <link rel="canonical" href="https://cat54643-code.github.io/AI-GEO-insight-/">
-  <!-- 分享預覽（Facebook／LINE／Threads／Slack 等） -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GEO Insight">
-  <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="GEO Insight｜免費 AI 品牌健檢">
-  <meta property="og:description" content="輸入品牌與競品，複製問題到 ChatGPT、Gemini 詢問後貼回答案，立即產生 AI 能見度、推薦率與改善建議報告。免費、不需 API Key。">
-  <meta property="og:url" content="https://cat54643-code.github.io/AI-GEO-insight-/">
-  <meta property="og:image" content="https://cat54643-code.github.io/AI-GEO-insight-/og-image.jpg?v=1">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="GEO Insight 免費 AI 品牌能見度健檢：品牌提及、推薦、官網引用報告示意">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GEO Insight｜免費 AI 品牌健檢">
-  <meta name="twitter:description" content="輸入品牌與競品，複製問題到 ChatGPT、Gemini 詢問後貼回答案，立即產生 AI 能見度、推薦率與改善建議報告。免費、不需 API Key。">
-  <meta name="twitter:image" content="https://cat54643-code.github.io/AI-GEO-insight-/og-image.jpg?v=1">
   <title>GEO Insight｜免費 AI 品牌健檢</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,8 +61,8 @@
         <p>所有資料只存在你目前的瀏覽器，不需輸入任何 API Key，也不會上傳品牌健檢內容。</p>
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Prototype 2.5
-        <span class="footer-version">v2.5.0</span>
+        <span class="status-dot"></span> Prototype 2.7
+        <span class="footer-version">v2.7.0</span>
       </div>
     </aside>
 
@@ -124,20 +125,21 @@
         </div>
         <div class="setup-layout">
           <form class="panel setup-form" id="brandForm">
-            <div class="panel-heading"><div><span class="panel-kicker">BRAND PROFILE</span><h2>品牌基本資料</h2></div><span class="required-hint">＊為必填欄位</span></div>
+            <div class="panel-heading"><div><span class="panel-kicker">BRAND PROFILE</span><h2 id="formHeading">品牌基本資料</h2></div><span class="required-hint">＊為必填欄位</span></div>
             <div class="form-grid">
-              <label class="field full"><span>品牌名稱 <i>＊</i></span><input id="brandName" name="brandName" placeholder="例如：好日子" required maxlength="60"></label>
-              <label class="field"><span>品牌官網</span><input id="brandUrl" name="brandUrl" placeholder="https://example.com"></label>
-              <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>金融與保險證券</option><option>其他</option></select></label>
-              <label class="field full"><span>主要產品／服務 <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、線上英語課程、居家清潔服務" required></label>
-              <label class="field full"><span>品牌別名（選填）</span><input id="aliases" name="aliases" placeholder="例如：英文名稱、常見簡稱，以逗號分隔"></label>
-              <label class="field full"><span>主要競品 <i>＊</i><small>建議輸入 2–5 個品牌，以逗號分隔</small></span><input id="competitors" name="competitors" placeholder="例如：品牌 A、品牌 B" required></label>
+              <label class="field full"><span><b id="lbName">品牌名稱</b> <i>＊</i></span><input id="brandName" name="brandName" placeholder="例如：好日子" required maxlength="60"></label>
+              <label class="field"><span id="lbUrl">品牌官網</span><input id="brandUrl" name="brandUrl" placeholder="https://example.com"></label>
+              <label class="field"><span>產業類別 <i>＊</i></span><select id="industry" name="industry" required><option value="">請選擇產業</option><option>食品與飲料</option><option>美妝與保養</option><option>個人清潔與日用品</option><option>母嬰與家庭</option><option>健康與保健</option><option>3C 與科技</option><option>零售與電商</option><option>餐飲與服務</option><option>金融與保險證券</option><option>名人／意見領袖</option><option>其他</option></select></label>
+              <label class="field full" id="otherWrap" hidden><span>領域名稱 <i>＊</i><small>請用一個詞描述，例如：寵物用品、線上課程、旅遊住宿</small></span><input id="industryOther" name="industryOther" maxlength="20" placeholder="例如：寵物用品"></label>
+              <label class="field full"><span><b id="lbProducts">主要產品／服務</b> <i>＊</i></span><input id="products" name="products" placeholder="例如：無糖茶、線上英語課程、居家清潔服務" required></label>
+              <label class="field full"><span id="lbAliases">品牌別名（選填）</span><input id="aliases" name="aliases" placeholder="例如：英文名稱、常見簡稱，以逗號分隔"></label>
+              <label class="field full"><span><b id="lbComp">主要競品</b> <i>＊</i><small id="lbCompHint">建議輸入 2–5 個品牌，以逗號分隔</small></span><input id="competitors" name="competitors" placeholder="例如：品牌 A、品牌 B" required></label>
             </div>
             <div class="form-footer"><span class="privacy-inline">⌑ 資料先保存在目前瀏覽器</span><button class="btn btn-primary" type="submit">下一步：取得測試問題 <span>→</span></button></div>
           </form>
           <aside class="panel tips-panel">
             <div class="tips-symbol">✳</div><h3>讓健檢結果更有參考價值</h3>
-            <ul><li>使用消費者熟悉的品牌名稱。</li><li>產品名稱盡量具體，例如「無糖綠茶」而非「飲料」。</li><li>選擇真正會被消費者拿來比較的競品。</li></ul>
+            <ul id="tipsList"></ul>
             <div class="tips-callout"><strong>小提醒</strong><p>本工具第一版以台灣市場、繁體中文問題為主要測試範圍。</p></div>
           </aside>
         </div>
@@ -226,7 +228,7 @@
         <div class="feedback-box" id="feedbackBox"><span>這份報告對你有幫助嗎？</span><button class="btn btn-outline btn-small" data-fb="helpful">有幫助</button><button class="btn btn-outline btn-small" data-fb="neutral">普通</button><button class="btn btn-outline btn-small" data-fb="not_helpful">沒幫助</button><small id="fbThanks"></small></div>
       </section>
 
-      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.5 <b>·</b> 品牌與回答內容僅保存在你的瀏覽器；本站以 Google Analytics 統計使用情形，不含你輸入的內容</span></footer>
+      <footer class="main-footer"><span>GEO Insight <b>·</b> 免費 AI 品牌健檢工具</span><span>Prototype 2.7 <b>·</b> 品牌與回答內容僅保存在你的瀏覽器；本站以 Google Analytics 統計使用情形，不含你輸入的內容</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

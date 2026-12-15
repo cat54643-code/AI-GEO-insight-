@@ -234,3 +234,8 @@ a { color: inherit; }
 /* GEO Insight 2.4 */
 .legend-mixed { background: #f0cf8a; }
 #sentimentNote { text-align: center; }
+
+/* GEO Insight 2.7 */
+[hidden] { display: none !important; }
+.field span b { font-weight: inherit; }
+.person-note { display: block; margin-top: 6px; color: #b08f45 !important; line-height: 1.7; }

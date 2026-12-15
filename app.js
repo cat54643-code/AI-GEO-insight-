@@ -1,4 +1,4 @@
-/* GEO Insight 2.4
+/* GEO Insight 2.7
    只保留「B 方案」：複製問題 → 到自己的 AI app 詢問 → 貼回答案 → 即時分析。
    不使用任何 API Key，也不會把資料傳到任何伺服器。
    重點：儀表板與報告每次顯示時，都「重新讀取目前儲存的回答並重新計算」，不再使用快取或寫死的示意數字。 */
@@ -67,6 +67,12 @@
     } catch (e) { return ''; }
   }
 
+  /* ========== 名人／意見領袖模式 ========== */
+  var PERSON = '名人／意見領袖';
+  function isPerson(b) { return !!b && b.industry === PERSON; }
+  function industryName(b) { return b.industry === '其他' ? (b.industryOther || '相關') : (b.industry || '相關'); }
+  function who(b) { return isPerson(b) ? '名人' : '品牌'; }
+
   /* ========== 問題產生 ========== */
   var SUFFIX = '\n\n請用繁體中文、純文字（不要使用表格、粗體或 Markdown 符號）回答，字數 200～300 字，並在結尾列出參考來源網址。';
 
@@ -88,18 +94,26 @@
   var HISTORY_NOTE = '提醒：AI 會依使用者過往的對話歷程與個人偏好調整答案，單一帳號的結果可能偏向你自己熟悉的品牌。建議邀請多位不同使用者或帳號（至少 3 位）共同測試，系統會以綜合平均分呈現，結果會更接近一般消費者實際看到的內容。';
 
   function buildPrompts(b) {
-    var name = b.name, prod = b.products, ind = b.industry || '相關';
+    var name = b.name, prod = b.products, ind = industryName(b);
     var c1 = b.competitors[0] || '其他品牌';
     var c2 = b.competitors[1];
     var cmp = c2 ? (c1 + '、' + c2) : c1;
-    return [
+    var list = isPerson(b) ? [
+      { tag: '領域推薦', branded: false, text: '台灣有哪些值得關注的「' + prod + '」創作者或名人？請列出前 5 位並簡單說明推薦理由。' },
+      { tag: '入門情境', branded: false, text: '我第一次想接觸「' + prod + '」，該從哪些創作者、頻道或人物開始看？有哪些可以考慮？' },
+      { tag: '資訊來源', branded: false, text: '我想了解台灣「' + prod + '」領域，有哪些值得參考的創作者、頻道、評論或資訊網站？請附上來源網址。' },
+      { tag: '人物比較', branded: true, text: '「' + name + '」與「' + cmp + '」相比，各有什麼特色與優缺點？一般觀眾該如何選擇？' },
+      { tag: '人物認知', branded: true, text: '請介紹「' + name + '」，包含主要內容與特色，以及其在台灣「' + prod + '」領域的定位。' },
+      { tag: '口碑評價', branded: true, text: '觀眾與網友對「' + name + '」的評價與網路口碑如何？常見的優點與爭議有哪些？' }
+    ] : [
       { tag: '品類推薦', branded: false, text: '台灣有哪些值得推薦的「' + prod + '」品牌？請列出前 5 名並簡單說明推薦理由。' },
       { tag: '體驗情境', branded: false, text: '我第一次體驗「' + prod + '」，該怎麼選擇？有哪些品牌或項目可以考慮？' },
       { tag: '資訊來源', branded: false, text: '我想了解台灣' + ind + '領域的「' + prod + '」，有哪些值得參考的品牌、評測或資訊網站？請附上來源網址。' },
       { tag: '品牌比較', branded: true, text: '「' + name + '」與「' + cmp + '」相比，各有什麼優缺點？一般消費者該如何選擇？' },
       { tag: '品牌認知', branded: true, text: '請介紹「' + name + '」這個品牌，包含主要產品、特色，以及它在台灣' + ind + '市場的定位。' },
       { tag: '口碑評價', branded: true, text: '「' + name + '」的消費者評價與網路口碑如何？常見的優點與抱怨有哪些？' }
-    ].map(function (p, i) {
+    ];
+    return list.map(function (p, i) {
       return { tag: p.tag, branded: p.branded, text: p.text + SUFFIX, w: QCONF[i].w, kind: QCONF[i].kind, affects: QCONF[i].affects };
     });
   }
@@ -205,9 +219,21 @@
     ['經濟日報', 'money.udn.com'], ['聯合新聞網', 'udn.com'], ['自由時報', 'ltn.com.tw'], ['ETtoday', 'ettoday.net'],
     ['數位時代', 'bnext.com.tw'], ['Yahoo', 'yahoo.com']
   ];
-  function classifyHost(host, officialHost) {
-    if (officialHost && (host === officialHost || host.endsWith('.' + officialHost))) return 'official';
-    if (/(^|\.)(ptt\.cc|dcard\.tw|mobile01\.com|facebook\.com|instagram\.com|youtube\.com|youtu\.be|threads\.net|reddit\.com|x\.com|twitter\.com|gamer\.com\.tw|tiktok\.com|line\.me|pixnet\.net|medium\.com)$/.test(host)) return 'social';
+  // 官網填的是 YouTube／Instagram 等共用平台時，必須連「頻道路徑」也相符才算官方（否則任何 YouTube 連結都會被算成官方）
+  var SHARED_HOSTS = /(^|\.)(youtube\.com|youtu\.be|twitch\.tv|instagram\.com|facebook\.com|x\.com|twitter\.com|threads\.net|tiktok\.com|plurk\.com|patreon\.com|linktr\.ee|lit\.link|fanbox\.cc|bilibili\.com|medium\.com|pixnet\.net)$/;
+  function pathOf(u) {
+    if (!u) return '';
+    try {
+      var p = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).pathname;
+      try { p = decodeURIComponent(p); } catch (e) { /* 保持原樣 */ }
+      p = p.toLowerCase().replace(/\/+$/, '');
+      return p === '/' ? '' : p;
+    } catch (e) { return ''; }
+  }
+  function classifyHost(host, officialHost, path, officialPath) {
+    if (officialHost && (host === officialHost || host.endsWith('.' + officialHost)) &&
+        (!officialPath || (path && path.indexOf(officialPath) === 0))) return 'official';
+    if (/(^|\.)(ptt\.cc|dcard\.tw|mobile01\.com|facebook\.com|instagram\.com|youtube\.com|youtu\.be|threads\.net|reddit\.com|x\.com|twitter\.com|gamer\.com\.tw|tiktok\.com|line\.me|pixnet\.net|medium\.com|twitch\.tv|bilibili\.com|plurk\.com|patreon\.com)$/.test(host)) return 'social';
     if (/(^|\.)(momoshop\.com\.tw|pchome\.com\.tw|shopee\.tw|books\.com\.tw|amazon\.[a-z.]+|coupang\.com|ruten\.com\.tw|carrefour\.com\.tw|pxmart\.com\.tw|7-11\.com\.tw|ibon\.com\.tw)$/.test(host)) return 'shop';
     if (/news|udn\.com|ltn\.com\.tw|ettoday\.net|cna\.com\.tw|cw\.com\.tw|businessweekly|bnext\.com|storm\.mg|setn\.com|tvbs\.com|ctee\.com|yahoo\.com|wikipedia\.org|cnyes\.com|commonhealth|gvm\.com|ithome|sogi\.com|kocpc|techbang|3c\.|ctwant|vogue|elle\.com|marieclaire/.test(host)) return 'media';
     return 'other';
@@ -220,28 +246,34 @@
     other: ['O', 'purple', '其他網站', '未分類來源']
   };
 
-  function extractSources(rawText, officialHost) {
-    var hosts = {};
+  function extractSources(rawText, officialHost, officialPath) {
+    var hosts = {}, paths = {};
     var m;
     RE_URL.lastIndex = 0;
     while ((m = RE_URL.exec(rawText)) !== null) {
-      var h = hostOf(m[0].replace(/[.,]+$/, ''));
-      if (h) hosts[h] = 1;
+      var raw1 = m[0].replace(/[.,]+$/, ''), h = hostOf(raw1);
+      if (h) { var p1 = pathOf(raw1); var k1 = h + '|' + p1; hosts[k1] = 1; paths[k1] = [h, p1]; }
     }
     var withoutUrls = rawText.replace(RE_URL, ' ');
     RE_BARE.lastIndex = 0;
     while ((m = RE_BARE.exec(withoutUrls)) !== null) {
       var h2 = m[1].toLowerCase().replace(/^www\./, '');
-      if (h2) hosts[h2] = 1;
+      if (h2) { hosts[h2 + '|'] = 1; paths[h2 + '|'] = [h2, '']; }
     }
     var lower = rawText.toLowerCase();
     NAMED_SOURCES.forEach(function (ns) {
-      if (lower.indexOf(ns[0].toLowerCase()) !== -1) hosts[ns[1]] = 1;
+      if (lower.indexOf(ns[0].toLowerCase()) !== -1) { hosts[ns[1] + '|'] = 1; paths[ns[1] + '|'] = [ns[1], '']; }
     });
-    return Object.keys(hosts).map(function (h) { return { host: h, type: classifyHost(h, officialHost) }; });
+    var seen = {}, out = [];
+    Object.keys(paths).forEach(function (k) {
+      var host = paths[k][0], type = classifyHost(host, officialHost, paths[k][1], officialPath);
+      var key = host + '#' + type;
+      if (!seen[key]) { seen[key] = 1; out.push({ host: host, type: type }); }
+    });
+    return out;
   }
 
-  var RE_REFUSAL = /(沒有|缺乏|無法|缺少).{0,8}(足夠|相關|具體|準確|充分|可靠).{0,6}(資訊|資料|訊息)|無法提供|不太?(清楚|了解|熟悉)|找不到|查無|並非.{0,4}(知名|廣為人知)|不確定這個品牌/;
+  var RE_REFUSAL = /(沒有|缺乏|無法|缺少).{0,8}(足夠|相關|具體|準確|充分|可靠).{0,6}(資訊|資料|訊息)|無法提供|不太?(清楚|了解|熟悉)|找不到|查無|並非.{0,4}(知名|廣為人知)|不確定這個品牌|無法協助|無法討論|無法評論|不予評論|不便(提供|討論|評論)|不方便(提供|討論|評論)/;
 
   function analyzeOne(raw, brand, ctx) {
     var text = norm(raw);
@@ -263,7 +295,7 @@
       var o = occurrences(text, [c]);
       r.comp[c] = { count: o.length, mentioned: o.length > 0, recommended: o.length > 0 && isRecommended(text, o) };
     });
-    r.sources = extractSources(raw, ctx.officialHost);
+    r.sources = extractSources(raw, ctx.officialHost, ctx.officialPath);
     r.officialCited = r.sources.some(function (s) { return s.type === 'official'; });
     return r;
   }
@@ -312,7 +344,7 @@
   function analyzeAll() {
     var b = state.brand;
     if (!b) return null;
-    var ctx = { brandTerms: [b.name].concat(b.aliases || []), officialHost: hostOf(b.url) };
+    var ctx = { brandTerms: [b.name].concat(b.aliases || []), officialHost: hostOf(b.url), officialPath: SHARED_HOSTS.test(hostOf(b.url)) ? pathOf(b.url) : '' };
     var P = prompts();
     var rows = [];
     state.testers.forEach(function (t) {
@@ -433,7 +465,9 @@
     if (!res.visN) {
       list.push(['缺少「未指名品牌」題的回答', '能見度數據來自 ' + qList('vis').join('、') + '（品類推薦、體驗情境），請補貼這兩題的回答，才能計算提及率與推薦率。']);
     } else if (res.mentioned === 0) {
-      list.push(['消費者不指名時，AI 完全沒有提到「' + b.name + '」', '先補強品牌基礎資訊：官網「關於我們」、產品頁、Google 商家檔案，並加入 Organization 結構化資料，讓 AI 能確認這個品牌「存在」。']);
+      list.push(['消費者不指名時，AI 完全沒有提到「' + b.name + '」', isPerson(b)
+        ? '先建立可被引用的個人資料：各平台一致的名稱與簡介、官方網站的「關於我」頁、百科或第三方報導，並加入 Person 結構化資料，讓 AI 能確認這個人物「存在」。'
+        : '先補強品牌基礎資訊：官網「關於我們」、產品頁、Google 商家檔案，並加入 Organization 結構化資料，讓 AI 能確認這個品牌「存在」。']);
     } else if (res.mentionRate < 50) {
       list.push(['品類問題中的品牌提及率偏低（' + fmt(res.mentionRate) + '）', '針對消費者會問的品類問題，建立專文與 FAQ（例如「' + b.products + '怎麼選」），並讓內容在官網與第三方網站一致。']);
     }
@@ -441,7 +475,7 @@
       list.push(['被指名時 AI 認得你，但不指名時幾乎沒有曝光', '消費者還沒想到你時，AI 不會主動推薦你。建議用「品類＋情境」關鍵字佈局內容，如比較文、選購指南、使用情境。']);
     }
     if (res.unknownCount > 0 && res.repN > 0) {
-      list.push(['指名詢問時，有 ' + res.unknownCount + ' 則回答顯示 AI 不認識或資訊不足', '補齊品牌簡介、產品規格與常見問題，並確保官網內容可被爬取（不被登入牆或 robots 擋住）。']);
+      list.push(['指名詢問時，有 ' + res.unknownCount + ' 則回答顯示 AI 不認識或資訊不足', (isPerson(b) ? '補齊個人簡介、代表作品與常見問答，並確保官方網站與頻道資訊可被爬取（不被登入牆或 robots 擋住）。' : '補齊品牌簡介、產品規格與常見問題，並確保官網內容可被爬取（不被登入牆或 robots 擋住）。')]);
     }
     if (topComp && res.mentionRate != null && topComp.rate > res.mentionRate) {
       list.push(['競品「' + topComp.name + '」的提及率較高（' + fmt(topComp.rate) + '）', '研究它被引用的來源與內容形式，補上你缺少的比較頁、評測與專家背書。']);
@@ -505,6 +539,7 @@
       name: $('brandName').value.trim(),
       url: $('brandUrl').value.trim(),
       industry: $('industry').value,
+      industryOther: $('industryOther').value.trim(),
       products: $('products').value.trim(),
       aliases: uniq(splitList($('aliases').value)),
       competitors: null
@@ -515,15 +550,43 @@
     $('brandName').value = b.name || '';
     $('brandUrl').value = b.url || '';
     $('industry').value = b.industry || '';
+    $('industryOther').value = b.industryOther || '';
+    applyMode();
     $('products').value = b.products || '';
     $('aliases').value = (b.aliases || []).join('、');
     $('competitors').value = (b.competitors || []).join('、');
+  }
+  var MODE_TEXT = {
+    brand: { name: '品牌名稱', namePh: '例如：好日子', url: '品牌官網', urlPh: 'https://example.com', products: '主要產品／服務',
+      productsPh: '例如：無糖茶、線上英語課程、居家清潔服務', aliases: '品牌別名（選填）', aliasesPh: '例如：英文名稱、常見簡稱，以逗號分隔',
+      comp: '主要競品', compHint: '建議輸入 2–5 個品牌，以逗號分隔', compPh: '例如：品牌 A、品牌 B', heading: '品牌基本資料',
+      tips: ['使用消費者熟悉的品牌名稱。', '產品名稱盡量具體，例如「無糖綠茶」而非「飲料」。', '選擇真正會被消費者拿來比較的競品。'] },
+    person: { name: '名人／頻道名稱', namePh: '例如：你的藝名或頻道名', url: '官方網站或主要頻道網址', urlPh: '例如：youtube.com/@頻道名',
+      products: '主要內容類型／領域', productsPh: '例如：遊戲實況、美妝教學、Cosplay 攝影、投資理財', aliases: '別名／藝名／本名／暱稱（選填）',
+      aliasesPh: '例如：本名、常見暱稱、英文名，以逗號分隔', comp: '同領域的其他名人（對照對象）', compHint: '建議輸入 2–5 位，以逗號分隔',
+      compPh: '例如：名人 A、名人 B', heading: '名人／意見領袖基本資料',
+      tips: ['名稱請用觀眾最常使用的稱呼，並把藝名、本名、暱稱都填在別名。', '名稱太短或是常見詞（例如兩個字）容易誤判，建議補上完整稱呼。', '「內容類型」盡量具體，例如「遊戲實況」而非「娛樂」。', '對照對象請選觀眾真的會拿來比較的同領域名人。']
+    }
+  };
+  function applyMode() {
+    var person = $('industry').value === PERSON, T = MODE_TEXT[person ? 'person' : 'brand'];
+    $('lbName').textContent = T.name; $('brandName').placeholder = T.namePh;
+    $('lbUrl').textContent = T.url; $('brandUrl').placeholder = T.urlPh;
+    $('lbProducts').textContent = T.products; $('products').placeholder = T.productsPh;
+    $('lbAliases').textContent = T.aliases; $('aliases').placeholder = T.aliasesPh;
+    $('lbComp').textContent = T.comp; $('lbCompHint').textContent = T.compHint; $('competitors').placeholder = T.compPh;
+    $('formHeading').textContent = T.heading;
+    $('tipsList').innerHTML = T.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    $('otherWrap').hidden = $('industry').value !== '其他';
+    $('industryOther').required = $('industry').value === '其他';
   }
   function onSubmitBrand(e) {
     e.preventDefault();
     var b = readForm();
     b.competitors = uniq(splitList($('competitors').value)).filter(function (c) { return norm(c) !== norm(b.name); });
     if (!b.name || !b.products || !b.industry) { toast('請填寫必填欄位'); return; }
+    if (b.industry === '其他' && !b.industryOther) { toast('請填寫領域名稱'); $('industryOther').focus(); return; }
+    if (b.industry !== '其他') b.industryOther = '';
     if (!b.competitors.length) { toast('請至少輸入 1 個競品'); return; }
     var old = state.brand;
     var changed = !old || norm(old.name) !== norm(b.name) || norm(old.products) !== norm(b.products) ||
@@ -560,10 +623,11 @@
     var b = state.brand; if (!b) return;
     var P = prompts();
     $('brandSummary').innerHTML = '<span class="summary-mark">' + esc(b.name.charAt(0)) + '</span><div><strong>' + esc(b.name) +
-      '</strong><small>' + esc(b.industry) + '｜' + esc(b.products) + '｜競品：' + esc(b.competitors.join('、')) + '</small></div>';
+      '</strong><small>' + esc(isPerson(b) ? '名人／意見領袖' : industryName(b)) + '｜' + esc(b.products) + '｜' + (isPerson(b) ? '對照對象：' : '競品：') + esc(b.competitors.join('、')) + '</small>' +
+      (isPerson(b) ? '<small class="person-note">部分 AI 對特定人物或領域可能拒絕回答，拒答會被記為「AI 不認識或資訊不足」，並不代表你的操作有誤。官網欄位若填頻道網址，請填到頻道路徑（例如 youtube.com/@頻道名）。</small>' : '') + '</div>';
     $('promptList').innerHTML = P.map(function (p, i) {
       return '<div class="prompt-item"><span class="prompt-num">Q' + (i + 1) + '</span><p><b>' + esc(p.tag) + '</b>' +
-        (p.branded ? '' : '<em class="blind-tag">未指名品牌</em>') + '<br>' + esc(p.text).replace(/\n/g, '<br>') +
+        (p.branded ? '' : '<em class="blind-tag">未指名' + who(b) + '</em>') + '<br>' + esc(p.text).replace(/\n/g, '<br>') +
         '<span class="prompt-meta"><b>權重 ' + p.w + '%</b><i>計入「' + KIND_LABEL[p.kind] + '」</i>影響數值：' + esc(p.affects.join('、')) + '</span>' +
         '</p><button class="copy-prompt" data-copy="' + i + '">複製</button></div>';
     }).join('');
@@ -873,6 +937,7 @@
       if (tab) { flushSave(); state.platform = tab.getAttribute('data-platform'); track('select_platform', { platform: state.platform }); renderTabs(); renderFields(); return; }
     });
     $('brandForm').addEventListener('submit', onSubmitBrand);
+    $('industry').addEventListener('change', applyMode);
     $('answerFields').addEventListener('input', onAnswerInput);
     $('testerLabel').addEventListener('input', function (e) {
       state.testerLabels[state.tester] = e.target.value.slice(0, 20);
@@ -933,6 +998,7 @@
     state.brand = safeGet(STORE_BRAND);
     loadAnswers();
     fillForm(state.brand);
+    applyMode();
     bind();
     showPage('home');
   }
